@@ -274,6 +274,24 @@ input[type=checkbox],input[type=radio]{width:auto;min-height:0;accent-color:var(
 .doc-bar .doc-fmt{background:#1E3A40;border:1px solid #2F5058;color:#fff;border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;min-height:36px}
 .doc-bar .btn.p{background:var(--acc);border-color:var(--acc);color:#11262B}
 .doc-wrap{padding:18px 10px 40px;overflow-x:auto}
+
+.inv-sec{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;background:var(--sf)}
+.inv-sec>summary{cursor:pointer;padding:11px 14px;font-weight:700;display:flex;gap:10px;align-items:center;list-style:none}
+.inv-sec>summary::-webkit-details-marker{display:none}
+.inv-sec>summary .n{width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.inv-b{padding:4px 14px 14px}
+.inv-h{margin:16px 0 4px;font-size:14px}.inv-help{margin:0 0 8px;font-size:12.5px;color:var(--ink2)}
+.inv-li{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;margin:0 0 8px}.inv-li>textarea,.inv-li>input[type=text]{flex:1;min-width:160px}
+.inv-card{border:1px solid var(--line);border-radius:10px;padding:10px;margin:0 0 10px;background:var(--sf2)}
+.inv-doc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:0 0 6px}@media(max-width:700px){.inv-doc{grid-template-columns:1fr}}
+.inv-fat{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}
+.inv-fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.inv-foto{border:1px solid var(--line);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:6px}.inv-foto img{width:100%;height:130px;object-fit:cover;border-radius:6px}
+.inv-tree,.inv-tree ul{list-style:none;margin:0;padding-left:18px;border-left:2px solid var(--line)}.inv-tree{border-left:0;padding-left:0}
+.inv-tree li{margin:8px 0}
+.inv-nd{border:1.5px solid var(--line);border-left:5px solid #C0392B;border-radius:8px;padding:8px;background:var(--sf)}
+.inv-nd.hab{border-left-color:#8A8F98}.inv-nd.raiz{outline:2px solid var(--acc)}
+.inv-nd textarea{width:100%;margin-bottom:6px}.inv-nd-b{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.inv-nd-b select{width:auto;max-width:100%}
 </style>
 <style id="doc-css">
 
@@ -385,9 +403,9 @@ cert:'<circle cx="12" cy="8.5" r="5.5"/><path d="M9 13.2L7 21l5-3 5 3-2-7.8"/>',
 idcard:'<rect x="2.5" y="5" width="19" height="14" rx="2"/><circle cx="8" cy="11.3" r="2.1"/><path d="M5.3 16c.4-1.6 1.5-2.4 2.7-2.4s2.3.8 2.7 2.4"/><path d="M13 10h5.5M13 13h5.5"/>'
 };
 const NAVIC={painel:'dash',empresas:'empresa',colaboradores:'worker',solicitacoes:'pulse',epis:'hardhat',cipa:'team',psiorg:'smile',usuarios:'userkey',consultorias:'briefcase',auditoria:'eye',meuportal:'worker',config:'engrenagens'};
-const NR26={painel:'az',empresas:'az',colaboradores:'vd',riscos:'am',acoes:'az',solicitacoes:'vd',cats:'lj',epis:'az',pts:'vm',treinamentos:'az',cipa:'vd',psiorg:'am',clinicas:'vd',documentos:'az',usuarios:'am',consultorias:'az',auditoria:'am',config:'cz',meuportal:'vd'};
+const NR26={painel:'az',empresas:'az',colaboradores:'vd',riscos:'am',acoes:'az',solicitacoes:'vd',cats:'lj',invest:'lj',epis:'az',pts:'vm',treinamentos:'az',cipa:'vd',psiorg:'am',clinicas:'vd',documentos:'az',usuarios:'am',consultorias:'az',auditoria:'am',config:'cz',meuportal:'vd'};
 /* movimento de cada ícone do menu e dos atalhos */
-const NAVAN={painel:'pop',empresas:'float',colaboradores:'bounce',riscos:'pulse',acoes:'pop',solicitacoes:'beat',cats:'ring',epis:'bounce',pts:'ring',treinamentos:'float',cipa:'pulse',psiorg:'bounce',clinicas:'beat',documentos:'float',usuarios:'ring',consultorias:'float',auditoria:'blink',config:'gears',meuportal:'bounce'};
+const NAVAN={painel:'pop',empresas:'float',colaboradores:'bounce',riscos:'pulse',acoes:'pop',solicitacoes:'beat',cats:'ring',invest:'ring',epis:'bounce',pts:'ring',treinamentos:'float',cipa:'pulse',psiorg:'bounce',clinicas:'beat',documentos:'float',usuarios:'ring',consultorias:'float',auditoria:'blink',config:'gears',meuportal:'bounce'};
 const icc=(n,cor='vd',an='',sz='')=>`<i class="icx ${cor}${an?' an-'+an:''}${sz?' '+sz:''}" aria-hidden="true">${ic(n)}</i>`;
 const ic=(n,c='ic')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
 function toast(m,ms=3200){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),ms);return t}
@@ -656,10 +674,10 @@ function toCSV(headers,rows){
 }
 
 /* ====================== CAMADA DE DADOS ====================== */
-const COLS=['config','empresas','clinicas','colaboradores','riscos','acoes','solicitacoes','documentos','psico','cats','epis','pts','treinamentos','cipas','avpsicos','rh','fin'];
+const COLS=['config','empresas','clinicas','colaboradores','riscos','acoes','solicitacoes','documentos','psico','cats','invest','epis','pts','treinamentos','cipas','avpsicos','rh','fin'];
 const ADMIN_EMAIL='isaquebrito6@gmail.com';
 /* multi-tenant: toda consultoria tem um id (a "de sempre", do próprio administrador fixo, é 'main' — já existia antes do multi-tenant e não precisa migrar nada). */
-const TENANT_COLS=['empresas','clinicas','colaboradores','riscos','acoes','solicitacoes','documentos','psico','usuarios','cats','epis','pts','treinamentos','cipas','avpsicos','rh','fin'];
+const TENANT_COLS=['empresas','clinicas','colaboradores','riscos','acoes','solicitacoes','documentos','psico','usuarios','cats','invest','epis','pts','treinamentos','cipas','avpsicos','rh','fin'];
 const CFG_ID=()=>S.consultoriaId||'main';
 const PAG_NOME={ok:'Em dia',pendente:'Pendente',suspenso:'Suspenso'};
 const PAG_COR={ok:'low',pendente:'med',suspenso:'crit'};
@@ -687,7 +705,7 @@ const L=c=>Object.values(DB.data[c]||{});
 const G=(c,id)=>(DB.data[c]||{})[id];
 const CFG=()=>G('config',CFG_ID())||{};
 /* ---------- auditoria (LGPD): quem fez o quê; só o administrador lê; ninguém edita nem apaga ---------- */
-const AUD_COLS=['colaboradores','solicitacoes','psico','documentos','usuarios','empresas','clinicas','consultorias'];
+const AUD_COLS=['invest','colaboradores','solicitacoes','psico','documentos','usuarios','empresas','clinicas','consultorias'];
 let audOff=0;
 function audit(acao,col,id,r,det){
  if(!DB.db||!S.usingAuth||!S.authUser||audOff)return;
@@ -728,7 +746,7 @@ async function initData(){
    if(S.role==='consultoria')await garantirPsicoMigrado(col,ref,CFG_ID());
    if(S.role==='empresa'){
     ouvir('config',ref('config',CFG_ID()),1);ouvir('empresas',ref('empresas',rid),1);ouvir('clinicas',col('clinicas').where('consultoriaId','==',CFG_ID()));
-    ['colaboradores','riscos','acoes','solicitacoes','documentos','cats','epis','pts','treinamentos','cipas','avpsicos'].forEach(c=>ouvir(c,col(c).where('empresaId','==',rid)));
+    ['colaboradores','riscos','acoes','solicitacoes','documentos','cats','invest','epis','pts','treinamentos','cipas','avpsicos'].forEach(c=>ouvir(c,col(c).where('empresaId','==',rid)));
     /* respostas do checklist psicossocial: a empresa não recebe */
    }else if(S.role==='clinica'){
     ouvir('config',ref('config',CFG_ID()),1);ouvir('clinicas',ref('clinicas',rid),1);
@@ -1054,9 +1072,9 @@ function initEpiList(wrapId,rec){
 /* ====================== ESTADO E REGRAS ====================== */
 const S={view:'painel',role:'consultoria',rid:'',emp:'',q:'',sst:'Todas',ready:false,nav:false,det:null,doc:null,form:null,cloud:false,usingAuth:false,authLocked:false,authUser:null,consultoriaId:'',verTodas:false};
 const NAV={
-consultoria:[['painel','Painel','home'],['empresas','Empresas','build'],['colaboradores','Colaboradores','users'],['riscos','Inventário de riscos','shield'],['acoes','Plano de ação','tasks'],['solicitacoes','Exames e ASO','clip'],['cats','Acidentes (CAT)','alert'],['epis','EPI','check'],['pts','Permissão de Trabalho','lock'],['treinamentos','Treinamentos (NRs)','cert'],['cipa','CIPA (NR-5)','users'],['psiorg','Psicossocial (NR-1)','shield'],['clinicas','Clínicas','clinic'],['documentos','PGR, PCMSO e modelos','file'],['usuarios','Usuários','users'],['consultorias','Consultorias','build'],['auditoria','Auditoria','shield'],['config','Configurações','gear']],
+consultoria:[['painel','Painel','home'],['empresas','Empresas','build'],['colaboradores','Colaboradores','users'],['riscos','Inventário de riscos','shield'],['acoes','Plano de ação','tasks'],['solicitacoes','Exames e ASO','clip'],['cats','Acidentes (CAT)','alert'],['invest','Investigação de acidentes','search'],['epis','EPI','check'],['pts','Permissão de Trabalho','lock'],['treinamentos','Treinamentos (NRs)','cert'],['cipa','CIPA (NR-5)','users'],['psiorg','Psicossocial (NR-1)','shield'],['clinicas','Clínicas','clinic'],['documentos','PGR, PCMSO e modelos','file'],['usuarios','Usuários','users'],['consultorias','Consultorias','build'],['auditoria','Auditoria','shield'],['config','Configurações','gear']],
 clinica:[['solicitacoes','Solicitações recebidas','clip']],
-empresa:[['solicitacoes','Exames e ASO','clip'],['colaboradores','Colaboradores','users'],['cats','Acidentes (CAT)','alert'],['epis','EPI','check'],['pts','Permissão de Trabalho','lock'],['treinamentos','Treinamentos (NRs)','cert'],['cipa','CIPA (NR-5)','users'],['psiorg','Psicossocial (NR-1)','shield'],['documentos','Documentos','file']],
+empresa:[['solicitacoes','Exames e ASO','clip'],['colaboradores','Colaboradores','users'],['cats','Acidentes (CAT)','alert'],['invest','Investigação de acidentes','search'],['epis','EPI','check'],['pts','Permissão de Trabalho','lock'],['treinamentos','Treinamentos (NRs)','cert'],['cipa','CIPA (NR-5)','users'],['psiorg','Psicossocial (NR-1)','shield'],['documentos','Documentos','file']],
 colaborador:[['meuportal','Meus dados','users']]};
 const isC=()=>S.role==='consultoria';
 /* super admin da plataforma: dono fixo do sistema, ou o próprio modo sem login real (demo local) */
@@ -2726,7 +2744,7 @@ VIEWS.painel=()=>{
  }).filter(o=>o.dias>=0&&o.dias<=15).sort((a,b)=>a.dias-b.dias);
  const vdocs=vencDocs(col,emp);
  const afastados=col.filter(c=>c.status==='Afastado'&&c.afastDesde).map(c=>({c,d:-dias(c.afastDesde)})).filter(o=>o.d>=30).sort((a,b)=>b.d-a.d);
- const atalhos=[['riscos','Inventário de riscos','shield'],['acoes','Plano de ação','tasks'],['documentos','PGR, PCMSO e modelos','file'],['clinicas','Clínicas','clinic'],['cats','Acidentes (CAT)','alert'],['epis','EPI','check'],['pts','Permissão de Trabalho','lock'],['treinamentos','Treinamentos (NRs)','cert']];
+ const atalhos=[['riscos','Inventário de riscos','shield'],['acoes','Plano de ação','tasks'],['documentos','PGR, PCMSO e modelos','file'],['clinicas','Clínicas','clinic'],['cats','Acidentes (CAT)','alert'],['invest','Investigação de acidentes','search'],['epis','EPI','check'],['pts','Permissão de Trabalho','lock'],['treinamentos','Treinamentos (NRs)','cert']];
  return btnResumo+`<div class="kpis"><button type="button" class="kpi click" data-a="go" data-v="empresas">${icc('empresa','az','float')}<div><b>${emp.length}</b><span>Empresas</span></div></button><button type="button" class="kpi click" data-a="go" data-v="colaboradores">${icc('worker','vd','pulse')}<div><b>${col.length}</b><span>Colaboradores ativos</span></div></button><button type="button" class="kpi click" data-a="go" data-v="solicitacoes">${icc('clock','am','')}<div><b>${ab}</b><span>Exames em andamento</span></div></button><button type="button" class="kpi click" data-a="go" data-v="solicitacoes">${icc('check','vd','pop')}<div><b>${feitos}</b><span>ASOs neste mês</span></div></button><button type="button" class="kpi click" data-a="go" data-v="colaboradores" style="${semR.length?'border-color:var(--high)':''}">${icc('shield',semR.length?'lj':'vd',semR.length?'glow':'float')}<div><b style="${semR.length?'color:var(--high)':''}">${semR.length}</b><span>Sem risco vinculado</span></div></button></div>
  ${afastados.length?`<section class="card" style="margin-bottom:16px;border-left:4px solid var(--warn,#E67E22)" aria-label="Retorno ao trabalho"><h3 style="margin-top:0">Afastados: atenção ao retorno</h3><p class="small">Antes de reassumir as funções, o trabalhador ausente por 30 dias ou mais precisa de exame clínico de retorno ao trabalho (NR-7, item 7.5.9). Em afastamento superior a 180 dias, avalie também o treinamento eventual de retorno (NR-1, item 1.7.1.2).</p><ul style="margin:6px 0 0;padding-left:18px">${afastados.map(o=>`<li><b>${esc(o.c.nome)}</b> — afastado há ${o.d} dias${o.d>180?' · <b>mais de 180 dias: treinamento eventual</b>':''}</li>`).join('')}</ul></section>`:''}
 ${vdocs.length?`<section class="vdoc${vdocs.some(o=>o.dias<0)?'':' aviso'}" aria-label="Vencimentos de documentos"><div class="vdoc-h"><span class="vdoc-ic" aria-hidden="true">⏰</span><div><b>${vdocs.some(o=>o.dias<0)?'Documentos vencidos':'Documentos a vencer'}</b><span>ASO, treinamentos, EPI e PGR vencidos ou nos próximos ${VENC_JANELA} dias</span></div></div><div class="vdoc-l">${vdocs.slice(0,12).map(o=>`<button type="button" class="vdoc-i${o.dias<0?' venc':' perto'}" ${o.go==='ficha'?`data-a="ficha" data-id="${o.id}"`:`data-a="go" data-v="documentos"`}>${o.c?avatarColab(o.c,34):''}<span class="vdoc-t"><b>${esc(o.c?o.c.nome:o.e.razao)}</b><small>${esc(o.doc)}${o.c?' · '+esc(nEmp(o.c.empresaId)):''}</small></span><span class="vdoc-d">${o.dias<0?'venceu há '+(-o.dias)+' d':o.dias===0?'HOJE':o.dias===1?'amanhã':'em '+o.dias+' d'}<small>${fd(o.due)}</small></span></button>`).join('')}</div>${vdocs.length>12?`<p class="sm muted" style="margin:8px 0 0">+ ${vdocs.length-12} vencimento(s).</p>`:''}</section>`:''}
@@ -2966,9 +2984,297 @@ VIEWS.cats=()=>{
  l=l.sort((a,b)=>(b.data||'').localeCompare(a.data||''));
  return `<div class="bar">${isC()?`<select id="fe" data-c="fEmp" style="max-width:240px" aria-label="Filtrar por empresa">${opts(L('empresas').sort(byN).map(e=>[e.id,e.razao]),S.fEmp,'Todas as empresas')}</select>`:''}<div class="grow"></div><a class="btn ext" href="https://www.gov.br/pt-br/servicos/registrar-comunicacao-de-acidente-de-trabalho-cat" target="_blank" rel="noopener">${ic('send')}Registrar CAT (gov.br)</a><a class="btn ext" href="https://www.gov.br/esocial/pt-br" target="_blank" rel="noopener">${ic('send')}Abrir eSocial (oficial)</a><button class="btn p" data-a="newCat">${ic('plus')}Nova CAT</button></div>
  <p class="sm muted" style="margin:0 0 14px">Registro de acidentes de trabalho (CAT), para manter o histórico e alimentar o número de CATs do período no PGR. A emissão oficial da CAT é feita pelo serviço "Registrar Comunicação de Acidente de Trabalho" em gov.br ou pelo eSocial (evento S-2210), conforme o caso — isso continua feito à parte.</p>`+
- (l.length?tbl([{h:'Colaborador',f:a=>esc(nCol(a.colabId))},{h:'Empresa',f:a=>esc(nEmp(a.empresaId))},{h:'Data',f:a=>fd(a.data)},{h:'Tipo',f:a=>esc(a.tipo||'—')},{h:'Lesão',f:a=>esc(a.lesao||'—')},{h:'Afastamento',f:a=>a.houveAfastamento==='Sim'?`<span class="chip med">Sim${a.dias?' · '+a.dias+' d':''}</span>`:'<span class="chip gray">Não</span>'},{h:'CAT',f:a=>`<span class="chip ${a.cat==='Emitida'?'low':a.cat==='Em providência'?'med':'gray'}">${esc(a.cat||'—')}</span>`},{h:'',a:1,f:a=>`<button class="btn s g" data-a="editCat" data-id="${a.id}" aria-label="Editar">${ic('edit')}</button><button class="btn s g d" data-a="delCat" data-id="${a.id}" aria-label="Excluir">${ic('trash')}</button>`}],l)
+ (l.length?tbl([{h:'Colaborador',f:a=>esc(nCol(a.colabId))},{h:'Empresa',f:a=>esc(nEmp(a.empresaId))},{h:'Data',f:a=>fd(a.data)},{h:'Tipo',f:a=>esc(a.tipo||'—')},{h:'Lesão',f:a=>esc(a.lesao||'—')},{h:'Afastamento',f:a=>a.houveAfastamento==='Sim'?`<span class="chip med">Sim${a.dias?' · '+a.dias+' d':''}</span>`:'<span class="chip gray">Não</span>'},{h:'CAT',f:a=>`<span class="chip ${a.cat==='Emitida'?'low':a.cat==='Em providência'?'med':'gray'}">${esc(a.cat||'—')}</span>`},{h:'',a:1,f:a=>`<button class="btn s g" data-a="invCat" data-id="${a.id}" aria-label="Investigar acidente" title="Investigar acidente">${ic('search')}</button><button class="btn s g" data-a="editCat" data-id="${a.id}" aria-label="Editar">${ic('edit')}</button><button class="btn s g d" data-a="delCat" data-id="${a.id}" aria-label="Excluir">${ic('trash')}</button>`}],l)
  :emptyBox('Nenhuma CAT registrada','Quando ocorrer um acidente de trabalho, registre aqui para manter o histórico.',`<button class="btn p" data-a="newCat">${ic('plus')}Nova CAT</button>`,'alert'));
 };
+/* ====================== INVESTIGAÇÃO DE ACIDENTES (NR-1, item 1.5.5.5) ======================
+   Um registro por acidente ou quase acidente: fatos, linha do tempo, fotos, documentos, depoimentos e análise das causas
+   (barreiras, árvore de causas, 5 porquês, Ishikawa), plano de ação e relatório imprimível. Coleção própria (invest), com as mesmas
+   regras da CAT. As fotos ficam reduzidas dentro do próprio registro: no plano gratuito do Firebase um documento tem no máximo 1 MB. */
+const INV_TIPOS=['Acidente típico','Acidente de trajeto','Doença relacionada ao trabalho','Quase acidente / evento perigoso (sem lesão)'];
+const INV_GRAV=['Sem lesão','Leve (sem afastamento)','Com afastamento','Grave','Fatal'];
+const INV_EVID=[['Direta','Prova direta (visto, medido, fotografado, documento)'],['Testemunho','Depoimento (prova indireta)'],['Suposicao','Suposição / hipótese a confirmar']];
+const INV_DOCS=[['cat','CAT (Comunicação de Acidente de Trabalho)'],['ponto','Cartão de ponto (pelo menos os 3 meses anteriores)'],['func','Histórico de funções e treinamentos do trabalhador'],['aso','ASO e exames do trabalhador'],['os','Ordem de serviço e ciência dos riscos (NR-1)'],['epi','Ficha de entrega de EPI'],['pt','Permissão de Trabalho (PT/PET), se houve'],['proc','Procedimentos e regras de segurança da tarefa'],['manual','Manual e registros de manutenção da máquina ou equipamento'],['pgr','Inventário de riscos do PGR (o risco estava previsto?)'],['cipa','Ata ou registro da CIPA sobre o acidente'],['video','Imagens de câmeras ou vídeos']];
+const INV_FATORES=['Procedimento inexistente, incompleto ou não seguido','Treinamento ou capacitação insuficiente','Planejamento ou supervisão da tarefa falhos','Manutenção ou inspeção deficiente','Máquina, equipamento ou projeto inadequado','Proteção coletiva ausente ou ineficaz','EPI inadequado, ausente ou sem orientação de uso','Ambiente de trabalho (piso, iluminação, ruído, clima, espaço)','Organização do trabalho (ritmo, pressa, jornada, fadiga)','Comunicação ou informação falha','Mudança no processo sem análise de risco','Risco não identificado no PGR'];
+const INV_M6=[['metodo','Método (procedimento, instrução)'],['maquina','Máquina / equipamento'],['material','Material / produto'],['mao','Mão de obra (treinamento, experiência, condição do trabalhador)'],['meio','Meio ambiente (local, clima, iluminação, espaço)'],['medicao','Medição / controle (inspeção, verificação)']];
+const INV_PGR=['Ainda não analisado','Revisado: o risco já constava e foi reavaliado','Revisado: risco novo incluído no inventário','Sem necessidade de alteração (justificar nas observações)'];
+const INV_MAX_FOTOS=8,INV_FOTO_MAX=95000,INV_DOC_MAX=960000;
+let INV=null,INV_SNAP='';
+const invTam=r=>new Blob([JSON.stringify(r)]).size;
+const invTxt=s=>String(s||'').trim();
+function invNovo(pre){
+ return Object.assign({empresaId:S.role==='empresa'?S.rid:(S.emp||''),data:today(),hora:'',tipo:INV_TIPOS[0],gravidade:INV_GRAV[1],status:'Em andamento'},pre||{});
+}
+function invNorm(r){
+ ['tempo','fotos','depos','barreiras','fatores','plano'].forEach(k=>{if(!Array.isArray(r[k]))r[k]=[]});
+ if(!r.docs||typeof r.docs!=='object')r.docs={};
+ if(!r.m6||typeof r.m6!=='object')r.m6={};
+ if(!Array.isArray(r.porques)||!r.porques.length)r.porques=['','','','',''];
+ if(!r.arvore||!r.arvore.id)r.arvore={id:'r',txt:'',nat:'var',filhos:[]};
+ if(!r.pgr)r.pgr=INV_PGR[0];
+ return r;
+}
+function invPreencheEmpresa(){
+ const e=G('empresas',INV.empresaId);if(!e)return;
+ if(!INV.tecNome&&e.tec_nome)INV.tecNome=e.tec_nome;
+ if(!INV.tecReg&&e.tec_reg)INV.tecReg=e.tec_reg;
+ if(!INV.empNome&&e.resp_nome)INV.empNome=e.resp_nome;
+}
+function invDoCat(id){
+ const c=G('cats',id);if(!c)return;
+ if(!INV.colabId)INV.colabId=c.colabId||'';
+ if(c.data)INV.data=c.data;
+ if(!INV.lesao)INV.lesao=c.lesao||'';
+ if(!INV.local)INV.local=invTxt(c.local).slice(0,120);
+ if(!INV.atividade&&c.local)INV.atividade=c.local;
+ if(c.houveAfastamento==='Sim'){INV.gravidade='Com afastamento';if(!INV.dias&&c.dias)INV.dias=c.dias}
+ INV.tipo={'Típico':INV_TIPOS[0],'Trajeto':INV_TIPOS[1],'Doença ocupacional':INV_TIPOS[2]}[c.tipo]||INV.tipo;
+}
+function invNumero(r){
+ const ano=String(r.data||today()).slice(0,4),pre='INV-'+ano+'-';
+ const mx=L('invest').filter(x=>x.empresaId===r.empresaId&&String(x.num||'').indexOf(pre)===0).reduce((m,x)=>Math.max(m,parseInt(String(x.num).slice(pre.length),10)||0),0);
+ return pre+String(mx+1).padStart(3,'0');
+}
+/* ---- árvore de causas ---- */
+function invNo(id,n){n=n||INV.arvore;if(n.id===id)return n;for(const f of n.filhos||[]){const r=invNo(id,f);if(r)return r}return null}
+function invPai(id,n){n=n||INV.arvore;for(const f of n.filhos||[]){if(f.id===id)return n;const r=invPai(id,f);if(r)return r}return null}
+function invArvHtml(n,raiz){
+ const f=(n.filhos||[]).map(x=>invArvHtml(x,false)).join('');
+ return `<li><div class="inv-nd ${n.nat==='hab'?'hab':'var'}${n.raiz?' raiz':''}">
+ <textarea rows="2" data-tn="${n.id}" data-tf="txt" placeholder="${raiz?'Evento final (a lesão ou o dano). Ex.: corte profundo no dedo da mão direita':'Fato que foi necessário para o de cima acontecer'}">${esc(n.txt)}</textarea>
+ <div class="inv-nd-b"><select data-tn="${n.id}" data-tf="nat" aria-label="Natureza do fato"><option value="var" ${n.nat==='hab'?'':'selected'}>Variação (algo fora do habitual)</option><option value="hab" ${n.nat==='hab'?'selected':''}>Situação habitual (já fazia parte do trabalho)</option></select>
+ ${raiz?'':`<label class="chk"><input type="checkbox" data-tn="${n.id}" data-tf="raiz" ${n.raiz?'checked':''}><span>Causa raiz</span></label>`}
+ <button type="button" class="btn s g" data-iv="tAdd" data-id="${n.id}">${ic('plus')}Antecedente</button>
+ ${raiz?'':`<button type="button" class="btn s g d" data-iv="tDel" data-id="${n.id}" aria-label="Remover este fato">${ic('trash')}</button>`}</div>
+ ${f?`<ul>${f}</ul>`:''}</div></li>`;
+}
+const invArvore=()=>`<ul class="inv-tree">${invArvHtml(INV.arvore,true)}</ul>`;
+/* ---- blocos do editor ---- */
+const ivW=(l,h,w,help)=>`<div class="fld w${w||6}"><label>${l}</label>${h}${help?`<small>${help}</small>`:''}</div>`;
+const ivI=(k,v,x)=>`<input type="text" data-ik="${k}" value="${esc(v||'')}" ${x||''}>`;
+const ivT=(k,v,rows,ph)=>`<textarea data-ik="${k}" rows="${rows||3}" placeholder="${esc(ph||'')}">${esc(v||'')}</textarea>`;
+const ivS=(k,v,o,ph)=>`<select data-ik="${k}">${opts(o,v,ph)}</select>`;
+const invDel=(l,i)=>`<button type="button" class="btn s g d" data-iv="liDel" data-il="${l}" data-ii="${i}" aria-label="Remover">${ic('trash')}</button>`;
+const invAdd=(l,t)=>`<button type="button" class="btn s g" data-iv="liAdd" data-il="${l}">${ic('plus')}${t}</button>`;
+function invIdent(){
+ const colabs=L('colaboradores').filter(c=>c.empresaId===INV.empresaId||c.id===INV.colabId).sort(byN).map(c=>[c.id,c.nome+' — '+(c.funcao||'')]);
+ const cats=L('cats').filter(x=>x.empresaId===INV.empresaId&&(!INV.colabId||x.colabId===INV.colabId)).sort((a,b)=>(b.data||'').localeCompare(a.data||'')).map(x=>[x.id,fd(x.data)+' — '+nCol(x.colabId)+(x.lesao?' — '+x.lesao:'')]);
+ const c=G('colaboradores',INV.colabId);
+ return `<div class="fg">`+
+ ivW('Empresa *',ivS('empresaId',INV.empresaId,empOpts(),'Selecione'),3)+
+ ivW('Colaborador envolvido',ivS('colabId',INV.colabId,colabs,'Nenhum / não se aplica (ex.: quase acidente)'),3)+
+ ivW('Data do evento *',`<input type="date" data-ik="data" value="${esc(INV.data)}">`,2)+
+ ivW('Hora',`<input type="time" data-ik="hora" value="${esc(INV.hora)}">`,2)+
+ ivW('Local exato',ivI('local',INV.local,'placeholder="Setor, máquina, posto"'),2)+
+ ivW('Tipo de evento',ivS('tipo',INV.tipo,INV_TIPOS),3)+
+ ivW('Gravidade',ivS('gravidade',INV.gravidade,INV_GRAV),3)+
+ ivW('Lesão (parte do corpo e natureza)',ivI('lesao',INV.lesao,'placeholder="Ex.: corte no dedo indicador direito"'),3)+
+ ivW('Agente causador',ivI('agente',INV.agente,'placeholder="Máquina, ferramenta, substância, superfície"'),3)+
+ ivW('Dias de afastamento',`<input type="number" inputmode="numeric" data-ik="dias" value="${esc(INV.dias||'')}">`,2)+
+ ivW('CAT vinculada',ivS('catId',INV.catId,cats,'Nenhuma / ainda não registrada'),4,'A CAT é registrada na tela "Acidentes (CAT)". Ao escolher uma, os dados do acidente são copiados para cá.')+
+ `</div>`+(c?`<p class="sm muted" style="margin:8px 0 0">${esc(c.funcao||'—')}${c.setor?' · '+esc(c.setor):''}${c.admissao?' · admitido em '+fd(c.admissao):''}</p>`:'');
+}
+const invTempo=()=>INV.tempo.map((t,i)=>`<div class="inv-li"><input type="time" data-il="tempo" data-ii="${i}" data-if="hora" value="${esc(t.hora)}" aria-label="Hora" style="width:110px"><textarea rows="2" data-il="tempo" data-ii="${i}" data-if="fato" placeholder="O que aconteceu neste momento">${esc(t.fato)}</textarea><select data-il="tempo" data-ii="${i}" data-if="evid" aria-label="Tipo de prova">${opts(INV_EVID,t.evid||'Direta')}</select>${invDel('tempo',i)}</div>`).join('')+invAdd('tempo','Adicionar momento');
+function invFotos(){
+ const n=INV.fotos.length,uso=Math.min(100,Math.round(invTam(INV)/INV_DOC_MAX*100));
+ return `<div class="inv-fotos">${INV.fotos.map((f,i)=>`<div class="inv-foto"><img src="${f.src}" alt="Foto ${i+1}"><input type="text" data-il="fotos" data-ii="${i}" data-if="leg" value="${esc(f.leg||'')}" placeholder="Legenda: o que a foto mostra"><button type="button" class="btn s g d" data-iv="fotoDel" data-ii="${i}" aria-label="Remover foto">${ic('trash')}</button></div>`).join('')}</div>
+ <div class="row" style="gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap"><button type="button" class="btn s" data-iv="fotoAdd">${ic('up')}Enviar foto</button><button type="button" class="btn s g" data-iv="fotoPaste">Colar imagem</button><input type="file" id="ivFile" accept="image/*" multiple hidden><span class="sm muted">${n} de ${INV_MAX_FOTOS} fotos · espaço do registro usado: ${uso}%</span></div>`;
+}
+const invDocs=()=>INV_DOCS.map(([k,l])=>{const d=INV.docs[k]||{};return `<div class="inv-doc"><label class="chk"><input type="checkbox" data-doc="${k}" data-df="ok" ${d.ok?'checked':''}><span>${esc(l)}</span></label><input type="text" data-doc="${k}" data-df="obs" value="${esc(d.obs||'')}" placeholder="Observação (onde está, o que falta)"></div>`}).join('');
+const invDepos=()=>INV.depos.map((d,i)=>`<div class="inv-card"><div class="fg">${ivW('Nome',`<input type="text" data-il="depos" data-ii="${i}" data-if="nome" value="${esc(d.nome)}">`,3)+ivW('Papel',`<input type="text" data-il="depos" data-ii="${i}" data-if="papel" value="${esc(d.papel)}" placeholder="Acidentado, testemunha, supervisor…">`,3)+ivW('Tipo de prova',`<select data-il="depos" data-ii="${i}" data-if="evid">${opts(INV_EVID,d.evid||'Testemunho')}</select>`,6)+ivW('O que disse',`<textarea rows="3" data-il="depos" data-ii="${i}" data-if="texto">${esc(d.texto)}</textarea>`,6)}</div><div style="text-align:right;margin-top:6px">${invDel('depos',i)}</div></div>`).join('')+invAdd('depos','Adicionar depoimento');
+const invBarreiras=()=>INV.barreiras.map((b,i)=>`<div class="inv-li"><input type="text" data-il="barreiras" data-ii="${i}" data-if="b" value="${esc(b.b)}" placeholder="Barreira ou proteção (ex.: proteção da máquina, procedimento, treinamento, EPI)" style="flex:2;min-width:200px"><select data-il="barreiras" data-ii="${i}" data-if="existia" aria-label="Existia?">${opts([['Sim','Existia'],['Não','Não existia']],b.existia||'Sim')}</select><select data-il="barreiras" data-ii="${i}" data-if="funcionou" aria-label="Funcionou?">${opts([['Sim','Funcionou'],['Não','Falhou'],['NA','Não se aplica']],b.funcionou||'Não')}</select><input type="text" data-il="barreiras" data-ii="${i}" data-if="obs" value="${esc(b.obs)}" placeholder="Por quê?" style="flex:2;min-width:160px">${invDel('barreiras',i)}</div>`).join('')+invAdd('barreiras','Adicionar barreira');
+const invPorques=()=>INV.porques.map((p,i)=>`<div class="inv-li"><b style="min-width:70px">Por quê? ${i+1}</b><input type="text" data-pq="${i}" value="${esc(p)}" style="flex:1;min-width:200px" placeholder="${i?'Por que isso aconteceu?':'Por que o acidente aconteceu?'}"></div>`).join('')+`<div class="row" style="gap:8px"><button type="button" class="btn s g" data-iv="pqAdd">${ic('plus')}Mais um porquê</button>${INV.porques.length>1?`<button type="button" class="btn s g d" data-iv="pqDel">Tirar o último</button>`:''}</div>`;
+const invPlano=()=>INV.plano.map((p,i)=>`<div class="inv-card"><div class="fg">${ivW('Ação',`<textarea rows="2" data-il="plano" data-ii="${i}" data-if="acao" placeholder="O que será feito">${esc(p.acao)}</textarea>`,6)+ivW('Tipo',`<select data-il="plano" data-ii="${i}" data-if="tipo">${opts(['Imediata (contenção)','Corretiva','Preventiva'],p.tipo||'Corretiva')}</select>`,2)+ivW('Responsável',`<input type="text" data-il="plano" data-ii="${i}" data-if="resp" value="${esc(p.resp)}">`,2)+ivW('Prazo',`<input type="date" data-il="plano" data-ii="${i}" data-if="prazo" value="${esc(p.prazo)}">`,2)}</div><div class="row" style="justify-content:space-between;margin-top:6px;align-items:center">${p.acaoId?'<span class="chip low">Já está no Plano de ação</span>':'<span></span>'}${invDel('plano',i)}</div></div>`).join('')+invAdd('plano','Adicionar ação');
+const INV_RE={ident:invIdent,tempo:invTempo,fotos:invFotos,depos:invDepos,barreiras:invBarreiras,arvore:invArvore,porques:invPorques,plano:invPlano};
+function invRe(n){const el=document.getElementById('iv_'+n);if(el&&INV_RE[n])el.innerHTML=INV_RE[n]()}
+const invSec=(n,t,corpo,aberto)=>`<details class="inv-sec" ${aberto?'open':''}><summary><span class="n">${n}</span>${t}</summary><div class="inv-b">${corpo}</div></details>`;
+function invCorpo(){
+ return `<p class="sm muted" style="margin:0 0 12px">Preencha o que souber e salve a qualquer momento: dá para voltar depois e completar. O relatório mostra só o que foi preenchido. Descreva fatos e condições, não culpados: "não foi cuidadoso" não é uma causa.</p>`+
+ invSec(1,'Identificação do evento',`<div id="iv_ident">${invIdent()}</div>`,true)+
+ invSec(2,'O que aconteceu',`<div class="fg">${ivW('O que o trabalhador estava fazendo?',ivT('atividade',INV.atividade,2,'A tarefa no momento do evento'),6)+ivW('Como esse trabalho é normalmente feito?',ivT('normal',INV.normal,3,'Procedimento, equipamentos e equipe em condições normais'),6,'O guia do Ministério do Trabalho recomenda começar por aqui, para depois comparar com o dia do acidente.')+ivW('Relato do evento',ivT('relato',INV.relato,5,'O que aconteceu, em ordem, do começo ao fim'),6)}</div><h4 class="inv-h">Linha do tempo</h4><p class="inv-help">Marque se cada fato é uma prova direta (visto, medido, fotografado, documento), um depoimento ou uma suposição.</p><div id="iv_tempo">${invTempo()}</div>`,true)+
+ invSec(3,'Fotos e documentos',`<h4 class="inv-h">Fotos</h4><p class="inv-help">Até ${INV_MAX_FOTOS} fotos. Elas são reduzidas automaticamente para caber no plano gratuito. Fotografe o local, a máquina, as marcas e o que estava ao redor. Evite mostrar rostos quando não for necessário.</p><div id="iv_fotos">${invFotos()}</div><h4 class="inv-h">Documentos reunidos</h4><div id="iv_docs">${invDocs()}</div>`,false)+
+ invSec(4,'Depoimentos',`<p class="inv-help">Ouça o acidentado, as testemunhas e o supervisor. Depoimento é prova indireta; confirme com fatos sempre que puder.</p><div id="iv_depos">${invDepos()}</div>`,false)+
+ invSec(5,'Análise das causas',
+  `<p class="inv-help">Não precisa usar todos os métodos. Use os que ajudam neste caso: a árvore de causas serve para acidentes com várias causas; os 5 Porquês, quando a sequência é simples.</p>
+  <h4 class="inv-h">A. Barreiras (o que deveria ter impedido o acidente)</h4><div id="iv_barreiras">${invBarreiras()}</div>
+  <h4 class="inv-h">B. Árvore de causas</h4><p class="inv-help">Comece pelo evento final (a lesão ou o dano). Para cada fato, pergunte: <b>o que foi necessário para isto acontecer?</b> Cada resposta vira um antecedente. Marque "Variação" quando era algo fora do habitual (ex.: a peça emperrou) e "Situação habitual" quando já fazia parte do trabalho (ex.: não havia proteção). Marque "Causa raiz" onde a investigação chega à origem.</p><div id="iv_arvore">${invArvore()}</div>
+  <h4 class="inv-h">C. Cinco porquês</h4><div class="fg">${ivW('Problema',ivI('pqProblema',INV.pqProblema,'placeholder="Ex.: o trabalhador teve o dedo cortado"'),6)}</div><div id="iv_porques" style="margin-top:8px">${invPorques()}</div><div class="fg" style="margin-top:8px">${ivW('Causa raiz encontrada',ivI('pqRaiz',INV.pqRaiz),6)}</div>
+  <h4 class="inv-h">D. Diagrama de Ishikawa (6M)</h4><p class="inv-help">Uma causa por linha, em cada grupo.</p><div class="fg">${INV_M6.map(([k,l])=>ivW(l,`<textarea rows="3" data-m6="${k}">${esc(INV.m6[k]||'')}</textarea>`,3)).join('')}</div>
+  <h4 class="inv-h">E. Fatores que contribuíram</h4><div class="inv-fat">${INV_FATORES.map(f=>`<label class="chk"><input type="checkbox" data-fat="${esc(f)}" ${INV.fatores.includes(f)?'checked':''}><span>${esc(f)}</span></label>`).join('')}</div>`,false)+
+ invSec(6,'Conclusão',`<div class="fg">${ivW('Causas imediatas',ivT('causasImed',INV.causasImed,3,'O que levou diretamente à lesão ou ao dano'),6)+ivW('Causas básicas / causa raiz',ivT('causaRaiz',INV.causaRaiz,3,'Falhas de gestão, procedimento, projeto, treinamento… que permitiram o evento'),6)+ivW('Conclusão da investigação',ivT('conclusao',INV.conclusao,4),6)+ivW('Recomendações',ivT('recomend',INV.recomend,3),6)+ivW('Inventário de riscos do PGR',ivS('pgr',INV.pgr,INV_PGR),3,'A NR-1 (1.5.5.5.2) pede que a análise forneça evidências para revisar as medidas de prevenção.')+ivW('Observações sobre o PGR',ivI('pgrObs',INV.pgrObs),3)+ivW('Situação da investigação',ivS('status',INV.status,['Em andamento','Concluída']),3)}</div>`,false)+
+ invSec(7,'Plano de ação e responsáveis',`<div id="iv_plano">${invPlano()}</div><div style="margin-top:8px"><button type="button" class="btn s" data-iv="acoes">${ic('tasks')}Enviar as ações novas ao Plano de ação</button></div><h4 class="inv-h">Quem assina o relatório</h4><div class="fg">${ivW('Investigador (nome)',ivI('invNome',INV.invNome),3)+ivW('Função / registro profissional',ivI('invReg',INV.invReg),3)+ivW('Responsável técnico (nome)',ivI('tecNome',INV.tecNome),3)+ivW('Registro profissional',ivI('tecReg',INV.tecReg),3)+ivW('Representante da CIPA',ivI('cipaNome',INV.cipaNome),3)+ivW('Representante da empresa',ivI('empNome',INV.empNome),3)}</div>`,false);
+}
+/* ---- fotos: reduz até caber ---- */
+async function invFoto(file){
+ const bmp=await createImageBitmap(file);let lado=1100,q=.72,out='';
+ for(let i=0;i<7;i++){
+  const k=Math.min(1,lado/Math.max(bmp.width,bmp.height));
+  const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(bmp.width*k));cv.height=Math.max(1,Math.round(bmp.height*k));
+  const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(bmp,0,0,cv.width,cv.height);
+  out=cv.toDataURL('image/jpeg',q);if(out.length<=INV_FOTO_MAX)break;
+  lado=Math.round(lado*.82);q=Math.max(.5,q-.06);
+ }
+ if(bmp.close)bmp.close();
+ return out;
+}
+async function invAddFotos(files){
+ files=[...files].filter(f=>/^image\//.test(f.type||''));if(!files.length||!INV)return;
+ const t=toast('Reduzindo as fotos…',60000);
+ try{
+  for(const f of files){
+   if(INV.fotos.length>=INV_MAX_FOTOS){toast('Limite de '+INV_MAX_FOTOS+' fotos por investigação.',5000);break}
+   let src='';try{src=await invFoto(f)}catch(e){toast('Não consegui ler esta imagem. Use JPG ou PNG.',5000);continue}
+   INV.fotos.push({src,leg:''});
+   if(invTam(INV)>INV_DOC_MAX){INV.fotos.pop();toast('O registro encheu: não cabem mais fotos. Remova alguma ou escreva menos.',6000);break}
+  }
+ }finally{t.remove()}
+ invRe('fotos');
+}
+/* ---- eventos do editor ---- */
+function invEdita(e){
+ const t=e.target;if(!INV||!t.dataset)return;
+ if(t.id==='ivFile'){if(e.type==='change'){invAddFotos(t.files);t.value=''}return}
+ const fim=e.type==='change',v=t.type==='checkbox'?t.checked:t.value;
+ if(t.dataset.ik){
+  const k=t.dataset.ik;INV[k]=v;
+  if(!fim)return;
+  if(k==='empresaId'){INV.colabId='';INV.catId='';invPreencheEmpresa();invRe('ident')}
+  else if(k==='colabId'){INV.catId='';invRe('ident')}
+  else if(k==='catId'&&v){invDoCat(v);invRe('ident')}
+ }else if(t.dataset.il){const it=INV[t.dataset.il][+t.dataset.ii];if(it)it[t.dataset.if]=v}
+ else if(t.dataset.tn){const n=invNo(t.dataset.tn);if(!n)return;
+  if(t.dataset.tf==='txt')n.txt=v;
+  else if(fim){if(t.dataset.tf==='nat')n.nat=v;else n.raiz=v;invRe('arvore')}}
+ else if(t.dataset.m6)INV.m6[t.dataset.m6]=v;
+ else if(t.dataset.pq!==undefined)INV.porques[+t.dataset.pq]=v;
+ else if(t.dataset.doc){const d=INV.docs[t.dataset.doc]=INV.docs[t.dataset.doc]||{};d[t.dataset.df]=v}
+ else if(t.dataset.fat){const s=new Set(INV.fatores);if(v)s.add(t.dataset.fat);else s.delete(t.dataset.fat);INV.fatores=[...s]}
+}
+const INV_NOVO={tempo:()=>({hora:'',fato:'',evid:'Direta'}),depos:()=>({nome:'',papel:'',evid:'Testemunho',texto:''}),barreiras:()=>({b:'',existia:'Sim',funcionou:'Não',obs:''}),plano:()=>({acao:'',tipo:'Corretiva',resp:'',prazo:'',status:'Pendente'})};
+function invClique(e){
+ const b=e.target.closest('[data-iv]');if(!b||!INV)return;const a=b.dataset.iv,d=b.dataset;
+ if(a==='fechar')invFechar(true);
+ else if(a==='salvar')invSalvar(false);
+ else if(a==='salvarRel')invSalvar(true);
+ else if(a==='liAdd'){INV[d.il].push(INV_NOVO[d.il]());invRe(d.il)}
+ else if(a==='liDel'){INV[d.il].splice(+d.ii,1);invRe(d.il)}
+ else if(a==='fotoDel'){INV.fotos.splice(+d.ii,1);invRe('fotos')}
+ else if(a==='fotoAdd'){const f=document.getElementById('ivFile');if(f)f.click()}
+ else if(a==='fotoPaste')invColarBotao();
+ else if(a==='tAdd'){const n=invNo(d.id);if(!n)return;const f={id:uid(),txt:'',nat:'var',raiz:false,filhos:[]};n.filhos=n.filhos||[];n.filhos.push(f);invRe('arvore');const el=document.querySelector('[data-tn="'+f.id+'"][data-tf="txt"]');if(el)el.focus()}
+ else if(a==='tDel'){const n=invNo(d.id),p=invPai(d.id);if(!n||!p)return;const faz=()=>{p.filhos=p.filhos.filter(x=>x.id!==d.id);invRe('arvore')};if((n.filhos||[]).length||invTxt(n.txt))ask('Remover este fato'+((n.filhos||[]).length?' e tudo o que está abaixo dele':'')+'?','Remover',faz);else faz()}
+ else if(a==='pqAdd'){INV.porques.push('');invRe('porques')}
+ else if(a==='pqDel'){INV.porques.pop();invRe('porques')}
+ else if(a==='acoes')invEnviarAcoes();
+}
+async function invColarBotao(){
+ try{
+  if(!navigator.clipboard||!navigator.clipboard.read)throw 0;
+  for(const item of await navigator.clipboard.read()){const t=item.types.find(x=>/^image\//.test(x));if(t){await invAddFotos([new File([await item.getType(t)],'colada',{type:t})]);return}}
+  toast('Não há imagem copiada na área de transferência.');
+ }catch(err){toast('Seu navegador bloqueou o botão. Use Ctrl+V (ou Cmd+V) com a investigação aberta.',5000)}
+}
+function invPaste(e){
+ if(!INV||!document.getElementById('ivOv'))return;
+ const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(i=>i.kind==='file'&&/^image\//.test(i.type));
+ if(!it)return;e.preventDefault();invAddFotos([it.getAsFile()]);
+}
+function invEsc(e){if(e.key==='Escape'&&INV&&document.getElementById('ivOv')&&!S.doc&&document.querySelectorAll('.overlay').length===1)invFechar(true)}
+function invFechar(conf){
+ const sujo=INV&&JSON.stringify(INV)!==INV_SNAP;
+ const sair=()=>{document.removeEventListener('keydown',invEsc);document.removeEventListener('paste',invPaste);INV=null;$('#modal-root').innerHTML=''};
+ if(conf&&sujo)ask('Há alterações não salvas. Fechar mesmo assim?','Fechar sem salvar',sair);else sair();
+}
+function invLimpa(r){
+ r.tempo=r.tempo.filter(x=>invTxt(x.hora)||invTxt(x.fato));
+ r.depos=r.depos.filter(x=>invTxt(x.nome)||invTxt(x.texto));
+ r.barreiras=r.barreiras.filter(x=>invTxt(x.b));
+ r.plano=r.plano.filter(x=>invTxt(x.acao));
+ r.porques=r.porques.map(invTxt).filter(Boolean);if(!r.porques.length)r.porques=['','','','',''];
+ return r;
+}
+function invSalvar(rel){
+ if(!INV.empresaId){toast('Escolha a empresa.');return false}
+ if(!INV.data){toast('Informe a data do evento.');return false}
+ const r=invLimpa(clone(INV));
+ if(invTam(r)>INV_DOC_MAX){toast('O registro ficou grande demais para o plano gratuito. Remova ou reduza algumas fotos.',7000);return false}
+ if(!r.num)r.num=invNumero(r);
+ const s=save('invest',r);
+ INV=invNorm(clone(s));INV_SNAP=JSON.stringify(INV);
+ toast('Investigação salva.');
+ if(rel){invFechar(false);invRelatorio(s)}
+ return true;
+}
+function invEnviarAcoes(){
+ const novos=INV.plano.filter(p=>invTxt(p.acao)&&!p.acaoId);
+ if(!novos.length){toast('Não há ações novas para enviar.');return}
+ ask('Enviar '+novos.length+' ação(ões) ao Plano de ação desta empresa?','Enviar',()=>{
+  if(!INV.num)INV.num=invNumero(INV);
+  novos.forEach(p=>{const a=save('acoes',{empresaId:INV.empresaId,acao:'['+INV.num+'] '+invTxt(p.acao),responsavel:p.resp||'',prazo:p.prazo||'',status:'Pendente',result:'Origem: investigação de acidente '+INV.num+' ('+p.tipo+')'},true);p.acaoId=a.id});
+  if(invSalvar(false))invRe('plano');
+ });
+}
+function abrirInvest(id,pre){
+ const ant=id?G('invest',id):null;
+ INV=invNorm(ant?clone(ant):invNovo(pre));
+ if(!ant){invPreencheEmpresa();if(INV.catId)invDoCat(INV.catId)}
+ INV_SNAP=JSON.stringify(INV);
+ $('#modal-root').innerHTML=`<div class="overlay" id="ivOv"><div class="sheet" style="max-width:940px" role="dialog" aria-modal="true" aria-label="Investigação de acidente"><header><h2>${ant?'Investigação '+esc(ant.num||''):'Nova investigação de acidente'}</h2><button type="button" class="btn g s" data-iv="fechar" aria-label="Fechar">${ic('x')}</button></header><div class="bd">${invCorpo()}</div><footer><button type="button" class="btn" data-iv="fechar">Fechar</button><button type="button" class="btn" data-iv="salvar">Salvar</button><button type="button" class="btn p" data-iv="salvarRel">Salvar e ver relatório</button></footer></div></div>`;
+ const ov=document.getElementById('ivOv');
+ ov.addEventListener('input',invEdita);ov.addEventListener('change',invEdita);ov.addEventListener('click',invClique);
+ document.addEventListener('keydown',invEsc);document.addEventListener('paste',invPaste);
+}
+/* ---- lista ---- */
+VIEWS.invest=()=>{
+ let l=L('invest');if(S.role==='empresa')l=l.filter(a=>a.empresaId===S.rid);else if(isC()&&S.fEmp)l=l.filter(a=>a.empresaId===S.fEmp);
+ l=l.sort((a,b)=>(b.data||'').localeCompare(a.data||''));
+ const gc=g=>/Fatal|Grave/.test(g)?'crit':/afastamento/.test(g||'')&&!/sem/i.test(g||'')?'high':/Leve/.test(g||'')?'med':'low';
+ return `<div class="bar">${isC()?`<select id="fe" data-c="fEmp" style="max-width:240px" aria-label="Filtrar por empresa">${opts(L('empresas').sort(byN).map(e=>[e.id,e.razao]),S.fEmp,'Todas as empresas')}</select>`:''}<div class="grow"></div><button class="btn p" data-a="newInv">${ic('plus')}Nova investigação</button></div>
+ <p class="sm muted" style="margin:0 0 14px">Investigação e análise de acidentes e quase acidentes (NR-1, item 1.5.5.5): fatos, fotos, depoimentos, árvore de causas, plano de ação e relatório para imprimir. O registro oficial da CAT continua sendo feito na tela "Acidentes (CAT)".</p>`+
+ (l.length?tbl([{h:'Nº',f:a=>esc(a.num||'—')},{h:'Data',f:a=>fd(a.data)},{h:'Colaborador',f:a=>esc(a.colabId?nCol(a.colabId):'—')},{h:'Empresa',f:a=>esc(nEmp(a.empresaId))},{h:'Evento',f:a=>`<span class="chip ${gc(a.gravidade)}">${esc(a.gravidade||'—')}</span> ${esc(a.tipo||'')}`},{h:'Situação',f:a=>`<span class="chip ${a.status==='Concluída'?'low':'med'}">${esc(a.status||'Em andamento')}</span>`},{h:'',a:1,f:a=>`<button class="btn s g" data-a="docInv" data-id="${a.id}" aria-label="Relatório">${ic('file')}</button><button class="btn s g" data-a="editInv" data-id="${a.id}" aria-label="Editar">${ic('edit')}</button><button class="btn s g d" data-a="delInv" data-id="${a.id}" aria-label="Excluir">${ic('trash')}</button>`}],l)
+ :emptyBox('Nenhuma investigação registrada','Quando ocorrer um acidente ou quase acidente, abra uma investigação para registrar os fatos e gerar o relatório.',`<button class="btn p" data-a="newInv">${ic('plus')}Nova investigação</button>`,'alert'));
+};
+/* ---- relatório ---- */
+function invRelatorio(a){openDoc({title:'Investigação de acidente — '+(a.num||''),html:docInvest(a),filename:'investigacao-acidente-'+slug(a.num||nCol(a.colabId)||'')+'.html',assunto:'Relatório de investigação de acidente '+(a.num||''),corpo:'Segue o relatório de investigação de acidente de trabalho '+(a.num||'')+'.'})}
+function docInvest(a){
+ a=invNorm(clone(a));
+ const c=G('colaboradores',a.colabId)||{},e=G('empresas',a.empresaId)||{},cat=G('cats',a.catId);
+ const evN=k=>({Direta:'Prova direta',Testemunho:'Depoimento',Suposicao:'Suposição'}[k]||'—');
+ const tag=k=>`<span class="tag ${k==='Direta'?'m-low':k==='Suposicao'?'m-high':'m-med'}">${evN(k)}</span>`;
+ const lista=s=>{const l=String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);return l.length?`<ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<span class="small">—</span>'};
+ let tempoEmp='';
+ if(c.admissao&&a.data){const m=Math.max(0,Math.round((new Date(a.data)-new Date(c.admissao))/2629800000));tempoEmp=m>=12?Math.floor(m/12)+' ano(s)'+(m%12?' e '+(m%12)+' mes(es)':''):m+' mes(es)'}
+ const arv=n=>`<li><span class="nd ${n.nat==='hab'?'hab':'var'}${n.raiz?' raiz':''}">${nl(n.txt||'—')}${n.raiz?' <b>(causa raiz)</b>':''}</span>${(n.filhos||[]).length?`<ul>${n.filhos.map(arv).join('')}</ul>`:''}</li>`;
+ const temArv=a.arvore&&(invTxt(a.arvore.txt)||(a.arvore.filhos||[]).length);
+ const pq=a.porques.filter(invTxt);
+ const m6=INV_M6.map(([k,l])=>[l,a.m6[k]]);
+ const docsOk=INV_DOCS.filter(([k])=>a.docs[k]&&(a.docs[k].ok||invTxt(a.docs[k].obs)));
+ let h=dHead('Relatório de investigação de acidente',fd(a.data),e.logo);
+ h+=`<h1 style="font-size:18pt">Relatório de Investigação de Acidente de Trabalho</h1><p class="small">NR-1, item 1.5.5.5 — análise de acidentes e doenças relacionadas ao trabalho · ${esc(a.num||'')}</p>`;
+ h+=`<h2>Resumo</h2>${kv([['Empresa',esc(e.razao||'—')],['Data e hora',fd(a.data)+(a.hora?' às '+esc(a.hora):'')],['Local',esc(a.local||'—')],['Colaborador',esc(c.nome||'—')],['Tipo de evento',esc(a.tipo||'—')],['Gravidade',esc(a.gravidade||'—')+(a.dias?' · '+esc(a.dias)+' dia(s) de afastamento':'')],['Lesão',esc(a.lesao||'—')],['Causas imediatas',nl(a.causasImed||'—')],['Causa raiz',nl(a.causaRaiz||a.pqRaiz||'—')],['Situação da investigação',esc(a.status||'Em andamento')]])}`;
+ h+=`<h2>1. Identificação</h2>${kv([['Empresa',esc(e.razao||'—')+(e.cnpj?' — CNPJ '+esc(e.cnpj):'')],['Endereço',esc([e.endereco,e.cidade,e.uf].filter(Boolean).join(', ')||'—')],['Colaborador',esc(c.nome||'—')],['Função / setor',esc((c.funcao||'—')+(c.setor?' · '+c.setor:''))],['Admissão / tempo de empresa',c.admissao?fd(c.admissao)+(tempoEmp?' · '+tempoEmp+' na data do evento':''):'—'],['Agente causador',esc(a.agente||'—')],['CAT',cat?esc((cat.numCat?'Nº '+cat.numCat+' · ':'')+(cat.cat||'')):'Não vinculada']])}`;
+ h+=`<h2>2. O trabalho e o acidente</h2><h3>O que o trabalhador estava fazendo</h3><p>${nl(a.atividade||'—')}</p><h3>Como o trabalho é normalmente feito</h3><p>${nl(a.normal||'—')}</p><h3>Relato do evento</h3><p>${nl(a.relato||'—')}</p>`;
+ if(a.tempo.length)h+=`<h3>Linha do tempo</h3><table><tr><th style="width:50pt">Hora</th><th>Fato</th><th style="width:80pt">Tipo de prova</th></tr>${a.tempo.map(t=>`<tr><td>${esc(t.hora||'—')}</td><td>${nl(t.fato)}</td><td>${tag(t.evid||'Direta')}</td></tr>`).join('')}</table>`;
+ h+=`<h2>3. Evidências</h2>`;
+ if(a.fotos.length)h+=`<h3>Fotografias</h3><div class="invf">${a.fotos.map((f,i)=>`<figure><img src="${f.src}" alt="Foto ${i+1}"><figcaption><b>Foto ${i+1}.</b> ${esc(f.leg||'')}</figcaption></figure>`).join('')}</div>`;
+ else h+=`<p class="small">Nenhuma fotografia anexada.</p>`;
+ h+=`<h3>Documentos</h3><table><tr><th>Documento</th><th style="width:70pt">Situação</th><th>Observação</th></tr>${INV_DOCS.map(([k,l])=>{const d=a.docs[k]||{};return `<tr><td>${esc(l)}</td><td>${d.ok?'Reunido':'Não reunido'}</td><td>${esc(d.obs||'')}</td></tr>`}).join('')}</table>`;
+ if(a.depos.length)h+=`<h2>4. Depoimentos</h2><table><tr><th>Nome</th><th>Papel</th><th style="width:80pt">Tipo de prova</th><th>O que disse</th></tr>${a.depos.map(d=>`<tr><td>${esc(d.nome||'—')}</td><td>${esc(d.papel||'—')}</td><td>${tag(d.evid||'Testemunho')}</td><td>${nl(d.texto)}</td></tr>`).join('')}</table>`;
+ h+=`<h2>5. Análise das causas</h2>`;
+ if(a.barreiras.length)h+=`<h3>Análise de barreiras</h3><table><tr><th>Barreira ou proteção</th><th style="width:60pt">Existia?</th><th style="width:70pt">Funcionou?</th><th>Por quê</th></tr>${a.barreiras.map(b=>`<tr><td>${esc(b.b)}</td><td>${b.existia==='Não'?'Não':'Sim'}</td><td>${b.funcionou==='Sim'?'Sim':b.funcionou==='NA'?'Não se aplica':'Falhou'}</td><td>${esc(b.obs||'')}</td></tr>`).join('')}</table>`;
+ if(temArv)h+=`<h3>Árvore de causas</h3><p class="small">Lê-se do evento final (no alto) para as causas: cada nível responde "o que foi necessário para isto acontecer?". Vermelho: variação (algo fora do habitual). Cinza: situação habitual. Contorno grosso: causa raiz.</p><ul class="arv">${arv(a.arvore)}</ul>`;
+ if(pq.length||invTxt(a.pqProblema))h+=`<h3>Cinco porquês</h3>${invTxt(a.pqProblema)?`<p><b>Problema:</b> ${esc(a.pqProblema)}</p>`:''}<ol>${pq.map(p=>`<li>${esc(p)}</li>`).join('')}</ol>${invTxt(a.pqRaiz)?`<p><b>Causa raiz encontrada:</b> ${esc(a.pqRaiz)}</p>`:''}`;
+ if(m6.some(x=>invTxt(x[1])))h+=`<h3>Diagrama de Ishikawa (6M)</h3><table>${[0,3].map(i=>`<tr>${m6.slice(i,i+3).map(x=>`<th>${esc(x[0])}</th>`).join('')}</tr><tr>${m6.slice(i,i+3).map(x=>`<td>${lista(x[1])}</td>`).join('')}</tr>`).join('')}</table>`;
+ if(a.fatores.length)h+=`<h3>Fatores que contribuíram</h3><ul>${a.fatores.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`;
+ h+=`<h2>6. Conclusão</h2><h3>Causas imediatas</h3><p>${nl(a.causasImed||'—')}</p><h3>Causas básicas / causa raiz</h3><p>${nl(a.causaRaiz||'—')}</p><h3>Conclusão</h3><p>${nl(a.conclusao||'—')}</p>`;
+ if(invTxt(a.recomend))h+=`<h3>Recomendações</h3><p>${nl(a.recomend)}</p>`;
+ h+=`<h3>Inventário de riscos do PGR</h3><p>${esc(a.pgr||'—')}${invTxt(a.pgrObs)?' — '+esc(a.pgrObs):''}</p>`;
+ if(a.plano.length)h+=`<h2>7. Plano de ação</h2><table><tr><th>Ação</th><th style="width:70pt">Tipo</th><th>Responsável</th><th style="width:55pt">Prazo</th></tr>${a.plano.map(p=>`<tr><td>${nl(p.acao)}</td><td>${esc(p.tipo||'')}</td><td>${esc(p.resp||'—')}</td><td>${p.prazo?fd(p.prazo):'—'}</td></tr>`).join('')}</table>`;
+ h+=`<div class="note">Este relatório registra fatos e condições para prevenir novos eventos; não tem a finalidade de atribuir culpa a pessoas. As informações estão classificadas como prova direta, depoimento ou suposição. Contém dados pessoais e de saúde: acesso restrito e guarda conforme a política da empresa e a LGPD.</div>`;
+ h+=`<div class="sig"><div>${esc(a.invNome||'Investigador')}<span>Investigador${a.invReg?' · '+esc(a.invReg):''}</span></div><div>${esc(a.tecNome||'Responsável técnico')}<span>Responsável técnico${a.tecReg?' · '+esc(a.tecReg):''}</span></div><div>${esc(a.cipaNome||'Representante da CIPA')}<span>CIPA</span></div><div>${esc(a.empNome||'Representante da empresa')}<span>Empresa · data ____/____/______</span></div></div>`;
+ return h;
+}
+
 VIEWS.epis=()=>{
  let l=L('epis');if(S.role==='empresa')l=l.filter(a=>a.empresaId===S.rid);else if(isC()&&S.fEmp)l=l.filter(a=>a.empresaId===S.fEmp);
  l=l.sort((a,b)=>(b.data||'').localeCompare(a.data||''));
@@ -4249,7 +4555,7 @@ ${canReq?` <h3 id="ft-epi" style="font-size:15px;margin:18px 0 8px">Entregas de 
  <div class="ft-pane${tab==='ocorr'?' on':''}" data-p="ocorr">
 ${canReq?` <h3 id="ft-cat" style="font-size:15px;margin:18px 0 8px">Acidentes de trabalho (CAT) <button class="btn s g" style="margin-left:6px" data-a="fichaCat" data-id="${c.id}">${ic('plus')}Nova</button> <a class="btn s ext" style="margin-left:4px" href="https://www.gov.br/pt-br/servicos/registrar-comunicacao-de-acidente-de-trabalho-cat" target="_blank" rel="noopener">${ic('send')}Registrar CAT (gov.br)</a> <a class="btn s ext" style="margin-left:4px" href="https://www.gov.br/esocial/pt-br" target="_blank" rel="noopener">${ic('send')}Abrir eSocial (oficial)</a></h3>
  <p class="muted sm" style="margin:0 0 8px">A emissão oficial da CAT é feita pelo serviço "Registrar Comunicação de Acidente de Trabalho" em gov.br ou pelo eSocial (evento S-2210). O registro abaixo é só o histórico interno deste sistema.</p>
- ${cats.length?tbl([{h:'Data',f:a=>fd(a.data)},{h:'Tipo',f:a=>esc(a.tipo||'—')},{h:'Lesão',f:a=>esc(a.lesao||'—')},{h:'Afastamento',f:a=>a.houveAfastamento==='Sim'?(a.dias||'')+' d':'Não'},{h:'CAT',f:a=>esc(a.cat||'—')},{h:'',a:1,f:a=>`<button class="btn s g" data-a="editCat" data-id="${a.id}" aria-label="Editar">${ic('edit')}</button>`}],cats):'<p class="muted sm">Nenhum acidente registrado.</p>'}
+ ${cats.length?tbl([{h:'Data',f:a=>fd(a.data)},{h:'Tipo',f:a=>esc(a.tipo||'—')},{h:'Lesão',f:a=>esc(a.lesao||'—')},{h:'Afastamento',f:a=>a.houveAfastamento==='Sim'?(a.dias||'')+' d':'Não'},{h:'CAT',f:a=>esc(a.cat||'—')},{h:'',a:1,f:a=>`<button class="btn s g" data-a="invCat" data-id="${a.id}" aria-label="Investigar acidente" title="Investigar acidente">${ic('search')}</button><button class="btn s g" data-a="editCat" data-id="${a.id}" aria-label="Editar">${ic('edit')}</button>`}],cats):'<p class="muted sm">Nenhum acidente registrado.</p>'}
 `:''}
  </div>
  <div class="ft-pane${tab==='docs'?' on':''}" data-p="docs">
@@ -4297,6 +4603,9 @@ const DOC_CSS=`
 .mx td{width:44pt;height:28pt;text-align:center;font-weight:700;border:.6pt solid #fff}
 .mx td.h{background:none;color:#333;font-weight:600;border:0}
 .m-low{background:#C7E6D1}.m-med{background:#F6E7A6}.m-high{background:#F7CDAB}.m-crit{background:#F1B3AE}
+.invf{display:grid;grid-template-columns:1fr 1fr;gap:8pt}.invf figure{margin:0;break-inside:avoid}.invf img{width:100%;max-height:200pt;object-fit:contain;border:.6pt solid #bbb}.invf figcaption{font:8.5pt Arial,sans-serif;margin-top:2pt}
+ul.arv,ul.arv ul{list-style:none;margin:0;padding-left:16pt;border-left:1pt solid #999}ul.arv{border-left:0;padding-left:0}ul.arv li{margin:5pt 0;break-inside:avoid}
+.arv .nd{display:inline-block;padding:3pt 6pt;border:.8pt solid #999;border-left:4pt solid #C0392B;border-radius:3pt;font:9.5pt Arial,sans-serif}.arv .nd.hab{border-left-color:#777;background:#eee}.arv .nd.var{background:#FBEAE8}.arv .nd.raiz{border:2pt solid #222;border-left-width:4pt}
 .tag{display:inline-block;padding:0 5pt;border-radius:3pt;font-weight:700;font-size:8.5pt}
 .paper,.paper *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .paper .tag.m-low{background:#8FD19E}.paper .tag.m-med{background:#F9E27D}.paper .tag.m-high{background:#F5A15A}.paper .tag.m-crit{background:#E5605B;color:#fff}
@@ -5672,8 +5981,8 @@ dupRisco(d){const r=clone(G('riscos',d.id));delete r.id;r.perigo+=' (cópia)';sa
 delRisco(d){ask('Excluir este risco do inventário?','Excluir',()=>del('riscos',d.id))},
 delAcao(d){ask('Excluir esta ação?','Excluir',()=>del('acoes',d.id))},
 delEmp(d){ask('Excluir a empresa e TODOS os colaboradores, riscos, ações, solicitações, documentos, CATs, EPIs e PTs dela? ATENÇÃO — guarda obrigatória: a NR-7 (item 7.6.1.1) exige guardar prontuários e ASOs por no mínimo 20 anos após o desligamento (a NR-33 exige 5 anos para a PET). Em vez de excluir, prefira marcar o colaborador como Desligado; exclua só se você já guardou essas informações em outro lugar (use Exportar backup).','Excluir tudo',()=>{
- delMany('colaboradores',x=>x.empresaId===d.id);delMany('riscos',x=>x.empresaId===d.id);delMany('acoes',x=>x.empresaId===d.id);delMany('solicitacoes',x=>x.empresaId===d.id);delMany('documentos',x=>x.empresaId===d.id);delMany('cats',x=>x.empresaId===d.id);delMany('epis',x=>x.empresaId===d.id);delMany('pts',x=>x.empresaId===d.id);delMany('treinamentos',x=>x.empresaId===d.id);del('empresas',d.id);toast('Empresa excluída.')})},
-delCol(d){ask('Excluir este colaborador e as solicitações de exame, CATs, EPIs, PTs e treinamentos dele? ATENÇÃO — guarda obrigatória: a NR-7 (item 7.6.1.1) exige guardar prontuários e ASOs por no mínimo 20 anos após o desligamento (a NR-33 exige 5 anos para a PET). Em vez de excluir, prefira marcar o colaborador como Desligado; exclua só se você já guardou essas informações em outro lugar (use Exportar backup).','Excluir',()=>{delMany('solicitacoes',x=>x.colabId===d.id);delMany('cats',x=>x.colabId===d.id);delMany('epis',x=>x.colabId===d.id);delMany('pts',x=>x.colabId===d.id);delMany('treinamentos',x=>x.colabId===d.id);del('colaboradores',d.id)})},
+ delMany('colaboradores',x=>x.empresaId===d.id);delMany('riscos',x=>x.empresaId===d.id);delMany('acoes',x=>x.empresaId===d.id);delMany('solicitacoes',x=>x.empresaId===d.id);delMany('documentos',x=>x.empresaId===d.id);delMany('cats',x=>x.empresaId===d.id);delMany('invest',x=>x.empresaId===d.id);delMany('epis',x=>x.empresaId===d.id);delMany('pts',x=>x.empresaId===d.id);delMany('treinamentos',x=>x.empresaId===d.id);del('empresas',d.id);toast('Empresa excluída.')})},
+delCol(d){ask('Excluir este colaborador e as solicitações de exame, CATs, EPIs, PTs e treinamentos dele? ATENÇÃO — guarda obrigatória: a NR-7 (item 7.6.1.1) exige guardar prontuários e ASOs por no mínimo 20 anos após o desligamento (a NR-33 exige 5 anos para a PET). Em vez de excluir, prefira marcar o colaborador como Desligado; exclua só se você já guardou essas informações em outro lugar (use Exportar backup).','Excluir',()=>{delMany('solicitacoes',x=>x.colabId===d.id);delMany('cats',x=>x.colabId===d.id);delMany('invest',x=>x.colabId===d.id);delMany('epis',x=>x.colabId===d.id);delMany('pts',x=>x.colabId===d.id);delMany('treinamentos',x=>x.colabId===d.id);del('colaboradores',d.id)})},
 delCli(d){if(L('solicitacoes').some(s=>s.clinicaId===d.id)){toast('Esta clínica tem solicitações vinculadas e não pode ser excluída.');return}ask('Excluir esta clínica?','Excluir',()=>del('clinicas',d.id))},
 impAcoes(){
  const e=empAtual();if(!e)return;let n=0;
@@ -5681,7 +5990,7 @@ impAcoes(){
  render();toast(n?n+' ação(ões) importada(s) para o plano.':'Nenhuma proposta nova para importar.');
 },
 newSol(){abrirSol()},editSol(d){abrirSol(d.id)},
-newCat(){abrirCat()},editCat(d){abrirCat(d.id)},delCat(d){ask('Excluir este registro de CAT?','Excluir',()=>del('cats',d.id))},
+newCat(){abrirCat()},newInv(){abrirInvest()},editInv(d){abrirInvest(d.id)},docInv(d){const a=G('invest',d.id);if(a)invRelatorio(a)},delInv(d){ask('Excluir esta investigação de acidente?','Excluir',()=>del('invest',d.id))},invCat(d){const c=G('cats',d.id);if(!c)return;const j=L('invest').find(x=>x.catId===c.id);if(j)abrirInvest(j.id);else abrirInvest(null,{empresaId:c.empresaId,colabId:c.colabId,catId:c.id})},editCat(d){abrirCat(d.id)},delCat(d){ask('Excluir este registro de CAT?','Excluir',()=>del('cats',d.id))},
 newEpi(){abrirEpi()},editEpi(d){abrirEpi(d.id)},delEpi(d){ask('Excluir este registro de entrega de EPI?','Excluir',()=>del('epis',d.id))},
 certCipa(d){const c=G('cipas',d.id);if(!c)return;const r=cipaDimDe(c);const e=G('empresas',c.empresaId)||{};
  abrirTreinamentoLote({empresaId:c.empresaId,tipo:'nr5_cipa',modalidade:'Formação inicial',data:c.treinoData||today(),cargaHoraria:c.treinoCarga||String(CIPA_HORAS[r.grau]||''),local:c.treinoLocal||'',instrutor:c.treinoInstrutor||'',respEmpresa:e.resp_nome||'',validadeAte:c.mandatoFim||cipaFimPadrao(c.mandatoIni),conteudo:TREIN_NRS.nr5_cipa.conteudo});

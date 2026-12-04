@@ -189,6 +189,16 @@ service cloud.firestore {
       allow delete: if podeAdmin(resource.data) || ehEmpresa(resource.data.empresaId);
     }
 
+    match /invest/{id} {
+      allow get, list: if podeAdmin(resource.data) || ehEmpresa(resource.data.empresaId);
+      allow create: if podeAdmin(request.resource.data)
+        || (ehEmpresa(request.resource.data.empresaId) && request.resource.data.consultoriaId == minhaConsultoria());
+      allow update: if podeAdmin(resource.data)
+        || (ehEmpresa(resource.data.empresaId) && request.resource.data.empresaId == resource.data.empresaId
+            && request.resource.data.consultoriaId == resource.data.consultoriaId);
+      allow delete: if podeAdmin(resource.data) || ehEmpresa(resource.data.empresaId);
+    }
+
     // ---------- EPI (entrega/troca por colaborador) ----------
     match /epis/{id} {
       allow get, list: if podeAdmin(resource.data) || ehEmpresa(resource.data.empresaId);
