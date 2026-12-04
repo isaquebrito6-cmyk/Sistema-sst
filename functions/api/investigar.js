@@ -1,0 +1,62 @@
+/* Cloudflare Pages Function: POST /api/investigar
+   Recebe o relato de um acidente e devolve um RASCUNHO de análise (árvore de causas, 5 porquês, Ishikawa).
+   Exige login do Firebase (token verificado aqui) e a variável secreta ANTHROPIC_API_KEY. */
+const PROJETO='sst-gestao-cl';
+const JWKS='https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
+const MODELO='claude-sonnet-5-5';
+const MAX_TXT=24000;
+const FATORES=['Procedimento inexistente, incompleto ou não seguido','Treinamento ou capacitação insuficiente','Planejamento ou supervisão da tarefa falhos','Manutenção ou inspeção deficiente','Máquina, equipamento ou projeto inadequado','Proteção coletiva ausente ou ineficaz','EPI inadequado, ausente ou sem orientação de uso','Ambiente de trabalho (piso, iluminação, ruído, clima, espaço)','Organização do trabalho (ritmo, pressa, jornada, fadiga)','Comunicação ou informação falha','Mudança no processo sem análise de risco','Risco não identificado no PGR'];
+const json=(o,s)=>new Response(JSON.stringify(o),{status:s||200,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
+const b64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+const dec=s=>JSON.parse(new TextDecoder().decode(b64(s)));
+async function verificaToken(tk){
+ const p=String(tk||'').split('.');if(p.length!==3)return null;
+ let h,c;try{h=dec(p[0]);c=dec(p[1])}catch(e){return null}
+ if(h.alg!=='RS256'||!h.kid)return null;
+ const now=Math.floor(Date.now()/1000);
+ if(c.aud!==PROJETO||c.iss!=='https://securetoken.google.com/'+PROJETO||!c.sub||c.exp<now||c.iat>now+300)return null;
+ const r=await fetch(JWKS,{cf:{cacheTtl:3600,cacheEverything:true}});if(!r.ok)return null;
+ const jw=((await r.json()).keys||[]).find(k=>k.kid===h.kid);if(!jw)return null;
+ const key=await crypto.subtle.importKey('jwk',jw,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
+ const ok=await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,b64(p[2]),new TextEncoder().encode(p[0]+'.'+p[1]));
+ return ok?c:null;
+}
+const t=(v,n)=>String(v==null?'':v).slice(0,n||4000);
+function monta(d){
+ const L=[];
+ const add=(k,v)=>{if(String(v||'').trim())L.push(k+': '+t(v))};
+ add('Tipo de evento',d.tipo);add('Gravidade',d.gravidade);add('Lesão',d.lesao);add('Agente causador',d.agente);add('Local',d.local);
+ add('Função do trabalhador',d.funcao);add('O que o trabalhador fazia',d.atividade);add('Como o trabalho é normalmente feito',d.normal);add('Relato',d.relato);
+ (d.tempo||[]).slice(0,40).forEach(x=>add('Linha do tempo ['+t(x.evid,20)+'] '+t(x.hora,10),x.fato));
+ (d.depos||[]).slice(0,15).forEach(x=>add('Depoimento de '+t(x.nome,80)+' ('+t(x.papel,60)+', '+t(x.evid,20)+')',x.texto));
+ (d.barreiras||[]).slice(0,20).forEach(x=>add('Barreira',t(x.b,200)+' | existia: '+t(x.existia,5)+' | funcionou: '+t(x.funcionou,5)+' | '+t(x.obs,300)));
+ return L.join('\n').slice(0,MAX_TXT);
+}
+const SISTEMA=`Você é um técnico de segurança do trabalho experiente que ajuda a investigar acidentes conforme a NR-1 (item 1.5.5.5) e o guia de análise de acidentes do Ministério do Trabalho. Com base SOMENTE nos fatos informados, proponha um rascunho de análise para o investigador revisar.
+Regras: não invente fatos, nomes, datas nem medições; quando faltar informação, aponte a hipótese como hipótese e liste o que precisa ser verificado. Descreva condições, falhas de gestão, procedimento, projeto, treinamento e organização do trabalho; nunca culpe pessoas ("descuido", "imprudência" não são causas). Escreva em português do Brasil, frases curtas e objetivas.
+Responda APENAS com um objeto JSON válido, sem texto antes ou depois, com este formato:
+{"arvore":{"txt":"evento final (a lesão ou o dano)","nat":"var","filhos":[{"txt":"fato necessário para o de cima acontecer","nat":"var|hab","raiz":false,"filhos":[]}]},
+"pqProblema":"","porques":["...","...","...","...","..."],"pqRaiz":"",
+"m6":{"metodo":"uma causa por linha","maquina":"","material":"","mao":"","meio":"","medicao":""},
+"fatores":["somente itens desta lista, copiados exatamente"],"causasImed":"","causaRaiz":"","verificar":["o que ainda precisa ser confirmado ou coletado"]}
+Árvore de causas: parta do evento final e, para cada fato, pergunte "o que foi necessário para isto acontecer?". Cada nó filho é um antecedente. Use nat "var" para variação (algo fora do habitual naquele dia) e "hab" para situação habitual (já fazia parte do trabalho). Marque raiz:true nos nós em que a investigação chega a uma causa organizacional. Use no máximo 4 níveis e 12 nós. Fatores permitidos: ${JSON.stringify(FATORES)}.`;
+export async function onRequestPost({request,env}){
+ if(!env.ANTHROPIC_API_KEY)return json({erro:'nao_configurado',msg:'O recurso de IA ainda não foi ativado (falta a chave ANTHROPIC_API_KEY no Cloudflare).'},503);
+ const auth=request.headers.get('authorization')||'';
+ const user=await verificaToken(auth.replace(/^Bearer\s+/i,'')).catch(()=>null);
+ if(!user)return json({erro:'nao_autorizado',msg:'Faça login novamente.'},401);
+ let d;try{d=await request.json()}catch(e){return json({erro:'invalido',msg:'Pedido inválido.'},400)}
+ const texto=monta(d||{});
+ if(texto.replace(/\s/g,'').length<60)return json({erro:'curto',msg:'Escreva o relato do acidente antes de pedir a sugestão.'},400);
+ let r;
+ try{
+  r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':env.ANTHROPIC_API_KEY,'anthropic-version':'2023-06-01'},
+   body:JSON.stringify({model:MODELO,max_tokens:4000,system:SISTEMA,messages:[{role:'user',content:'Fatos da investigação:\n\n'+texto}]})});
+ }catch(e){return json({erro:'rede',msg:'Não consegui falar com o serviço de IA. Tente de novo.'},502)}
+ if(!r.ok)return json({erro:'ia',msg:'O serviço de IA recusou o pedido ('+r.status+'). Verifique a chave e o saldo da conta.'},502);
+ const j=await r.json();
+ const out=(j.content||[]).filter(x=>x.type==='text').map(x=>x.text).join('');
+ let o;try{o=JSON.parse(out.slice(out.indexOf('{'),out.lastIndexOf('}')+1))}catch(e){return json({erro:'formato',msg:'A IA devolveu uma resposta fora do formato. Tente de novo.'},502)}
+ return json({ok:true,analise:o});
+}
+export const onRequest=()=>json({erro:'metodo'},405);

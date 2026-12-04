@@ -248,3 +248,9 @@ Em Contas a receber, o botão **Nota** copia os dados do cliente e do serviço e
 
 ### ASO: vencimento em 12 meses
 O exame clínico vence sempre 12 meses após a data do exame. Em **Configurações → Vencimento dos ASOs**, o botão "Ajustar todos para 12 meses" corrige ASOs antigos com outra data de "próximo exame".
+
+## Sugestão de análise por IA (Investigação de acidentes)
+O botão "Sugerir análise com IA" chama a função `functions/api/investigar.js` (Cloudflare Pages Functions). Para ativar:
+1. Crie uma chave em console.anthropic.com (API Keys).
+2. Cloudflare → Workers e Pages → projeto do sistema → Configurações → Variáveis de ambiente: adicione `ANTHROPIC_API_KEY` (secreta) e faça um novo deploy.
+Sem a chave, o botão avisa que o recurso não está ativado. A função só aceita usuários logados (token do Firebase verificado).

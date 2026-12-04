@@ -280,6 +280,7 @@ input[type=checkbox],input[type=radio]{width:auto;min-height:0;accent-color:var(
 .inv-sec>summary::-webkit-details-marker{display:none}
 .inv-sec>summary .n{width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none}
 .inv-b{padding:4px 14px 14px}
+.inv-ia{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;background:var(--sf2);border:1px dashed var(--line);border-radius:10px;padding:10px;margin:0 0 12px}.inv-ia .sm{flex:1;min-width:220px}
 .inv-h{margin:16px 0 4px;font-size:14px}.inv-help{margin:0 0 8px;font-size:12.5px;color:var(--ink2)}
 .inv-li{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;margin:0 0 8px}.inv-li>textarea,.inv-li>input[type=text]{flex:1;min-width:160px}
 .inv-card{border:1px solid var(--line);border-radius:10px;padding:10px;margin:0 0 10px;background:var(--sf2)}
@@ -3095,13 +3096,13 @@ function invCorpo(){
  invSec(3,'Fotos e documentos',`<h4 class="inv-h">Fotos</h4><p class="inv-help">Até ${INV_MAX_FOTOS} fotos. Elas são reduzidas automaticamente para caber no plano gratuito. Fotografe o local, a máquina, as marcas e o que estava ao redor. Evite mostrar rostos quando não for necessário.</p><div id="iv_fotos">${invFotos()}</div><h4 class="inv-h">Documentos reunidos</h4><div id="iv_docs">${invDocs()}</div>`,false)+
  invSec(4,'Depoimentos',`<p class="inv-help">Ouça o acidentado, as testemunhas e o supervisor. Depoimento é prova indireta; confirme com fatos sempre que puder.</p><div id="iv_depos">${invDepos()}</div>`,false)+
  invSec(5,'Análise das causas',
-  `<p class="inv-help">Não precisa usar todos os métodos. Use os que ajudam neste caso: a árvore de causas serve para acidentes com várias causas; os 5 Porquês, quando a sequência é simples.</p>
+  `<div class="inv-ia"><button type="button" class="btn s p" data-iv="ia" id="ivIa">${ic('search')}Sugerir análise com IA</button><span class="sm muted">Lê o relato, a linha do tempo e os depoimentos e preenche, <b>só onde estiver vazio</b>, um rascunho da árvore de causas, dos 5 porquês e do Ishikawa. Revise tudo: a sugestão pode errar. O texto do relato é enviado a um serviço de IA.</span></div><p class="inv-help">Não precisa usar todos os métodos. Use os que ajudam neste caso: a árvore de causas serve para acidentes com várias causas; os 5 Porquês, quando a sequência é simples.</p>
   <h4 class="inv-h">A. Barreiras (o que deveria ter impedido o acidente)</h4><div id="iv_barreiras">${invBarreiras()}</div>
   <h4 class="inv-h">B. Árvore de causas</h4><p class="inv-help">Comece pelo evento final (a lesão ou o dano). Para cada fato, pergunte: <b>o que foi necessário para isto acontecer?</b> Cada resposta vira um antecedente. Marque "Variação" quando era algo fora do habitual (ex.: a peça emperrou) e "Situação habitual" quando já fazia parte do trabalho (ex.: não havia proteção). Marque "Causa raiz" onde a investigação chega à origem.</p><div id="iv_arvore">${invArvore()}</div>
   <h4 class="inv-h">C. Cinco porquês</h4><div class="fg">${ivW('Problema',ivI('pqProblema',INV.pqProblema,'placeholder="Ex.: o trabalhador teve o dedo cortado"'),6)}</div><div id="iv_porques" style="margin-top:8px">${invPorques()}</div><div class="fg" style="margin-top:8px">${ivW('Causa raiz encontrada',ivI('pqRaiz',INV.pqRaiz),6)}</div>
   <h4 class="inv-h">D. Diagrama de Ishikawa (6M)</h4><p class="inv-help">Uma causa por linha, em cada grupo.</p><div class="fg">${INV_M6.map(([k,l])=>ivW(l,`<textarea rows="3" data-m6="${k}">${esc(INV.m6[k]||'')}</textarea>`,3)).join('')}</div>
   <h4 class="inv-h">E. Fatores que contribuíram</h4><div class="inv-fat">${INV_FATORES.map(f=>`<label class="chk"><input type="checkbox" data-fat="${esc(f)}" ${INV.fatores.includes(f)?'checked':''}><span>${esc(f)}</span></label>`).join('')}</div>`,false)+
- invSec(6,'Conclusão',`<div class="fg">${ivW('Causas imediatas',ivT('causasImed',INV.causasImed,3,'O que levou diretamente à lesão ou ao dano'),6)+ivW('Causas básicas / causa raiz',ivT('causaRaiz',INV.causaRaiz,3,'Falhas de gestão, procedimento, projeto, treinamento… que permitiram o evento'),6)+ivW('Conclusão da investigação',ivT('conclusao',INV.conclusao,4),6)+ivW('Recomendações',ivT('recomend',INV.recomend,3),6)+ivW('Inventário de riscos do PGR',ivS('pgr',INV.pgr,INV_PGR),3,'A NR-1 (1.5.5.5.2) pede que a análise forneça evidências para revisar as medidas de prevenção.')+ivW('Observações sobre o PGR',ivI('pgrObs',INV.pgrObs),3)+ivW('Situação da investigação',ivS('status',INV.status,['Em andamento','Concluída']),3)}</div>`,false)+
+ invSec(6,'Conclusão',`<div class="fg">${ivW('Causas imediatas',ivT('causasImed',INV.causasImed,3,'O que levou diretamente à lesão ou ao dano'),6)+ivW('Causas básicas / causa raiz',ivT('causaRaiz',INV.causaRaiz,3,'Falhas de gestão, procedimento, projeto, treinamento… que permitiram o evento'),6)+ivW('Conclusão da investigação',ivT('conclusao',INV.conclusao,4),6)+ivW('Recomendações',ivT('recomend',INV.recomend,3),6)+ivW('Inventário de riscos do PGR',ivS('pgr',INV.pgr,INV_PGR),3,'A NR-1 (1.5.5.5.2) pede que a análise forneça evidências para revisar as medidas de prevenção.')+ivW('Observações sobre o PGR',ivI('pgrObs',INV.pgrObs),3)+ivW('Situação da investigação',ivS('status',INV.status,['Em andamento','Concluída']),3)+ivW('Pontos a verificar / informações que faltam',ivT('verificar',INV.verificar,3,'Uma por linha'),6)}</div>`,false)+
  invSec(7,'Plano de ação e responsáveis',`<div id="iv_plano">${invPlano()}</div><div style="margin-top:8px"><button type="button" class="btn s" data-iv="acoes">${ic('tasks')}Enviar as ações novas ao Plano de ação</button></div><h4 class="inv-h">Quem assina o relatório</h4><div class="fg">${ivW('Investigador (nome)',ivI('invNome',INV.invNome),3)+ivW('Função / registro profissional',ivI('invReg',INV.invReg),3)+ivW('Responsável técnico (nome)',ivI('tecNome',INV.tecNome),3)+ivW('Registro profissional',ivI('tecReg',INV.tecReg),3)+ivW('Representante da CIPA',ivI('cipaNome',INV.cipaNome),3)+ivW('Representante da empresa',ivI('empNome',INV.empNome),3)}</div>`,false);
 }
 /* ---- fotos: reduz até caber ---- */
@@ -3166,6 +3167,7 @@ function invClique(e){
  else if(a==='pqAdd'){INV.porques.push('');invRe('porques')}
  else if(a==='pqDel'){INV.porques.pop();invRe('porques')}
  else if(a==='acoes')invEnviarAcoes();
+ else if(a==='ia')invSugerir();
 }
 async function invColarBotao(){
  try{
@@ -3224,6 +3226,37 @@ function abrirInvest(id,pre){
  ov.addEventListener('input',invEdita);ov.addEventListener('change',invEdita);ov.addEventListener('click',invClique);
  document.addEventListener('keydown',invEsc);document.addEventListener('paste',invPaste);
 }
+
+/* ---- sugestão de análise por IA (rascunho; só preenche o que está vazio) ---- */
+function invDaIa(n){return {id:uid(),txt:invTxt(n&&n.txt),nat:n&&n.nat==='hab'?'hab':'var',raiz:!!(n&&n.raiz),filhos:Array.isArray(n&&n.filhos)?n.filhos.slice(0,12).map(invDaIa):[]}}
+async function invSugerir(){
+ const btn=document.getElementById('ivIa');
+ if(!window.FB||!FB.auth||!FB.auth.currentUser){toast('A sugestão por IA só funciona com o login da nuvem (não no modo local).',6000);return}
+ const c=G('colaboradores',INV.colabId)||{};
+ const corpo={tipo:INV.tipo,gravidade:INV.gravidade,lesao:INV.lesao,agente:INV.agente,local:INV.local,funcao:c.funcao,atividade:INV.atividade,normal:INV.normal,relato:INV.relato,tempo:INV.tempo,depos:INV.depos,barreiras:INV.barreiras};
+ if(btn)btn.disabled=true;const tg=toast('Analisando o relato… pode levar até 40 segundos.',60000);
+ try{
+  const tk=await FB.auth.currentUser.getIdToken();
+  const r=await fetch('/api/investigar',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tk},body:JSON.stringify(corpo)});
+  let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok||!j.ok){toast(j.msg||'Não foi possível gerar a sugestão agora.',7000);return}
+  const a=j.analise||{},fe=[];
+  if(a.arvore&&invTxt(a.arvore.txt)&&!invTxt(INV.arvore.txt)&&!(INV.arvore.filhos||[]).length){const n=invDaIa(a.arvore);n.id='r';n.raiz=false;INV.arvore=n;fe.push('árvore de causas')}
+  if(!INV.porques.some(invTxt)&&Array.isArray(a.porques)&&a.porques.some(invTxt)){INV.porques=a.porques.slice(0,8).map(x=>invTxt(x));if(!invTxt(INV.pqProblema))INV.pqProblema=invTxt(a.pqProblema);if(!invTxt(INV.pqRaiz))INV.pqRaiz=invTxt(a.pqRaiz);fe.push('5 porquês')}
+  if(a.m6&&typeof a.m6==='object'){let m=0;INV_M6.forEach(([k])=>{if(!invTxt(INV.m6[k])&&invTxt(a.m6[k])){INV.m6[k]=String(a.m6[k]).trim();m++}});if(m)fe.push('Ishikawa')}
+  if(!INV.fatores.length&&Array.isArray(a.fatores)){INV.fatores=a.fatores.filter(f=>INV_FATORES.includes(f));if(INV.fatores.length)fe.push('fatores')}
+  if(!invTxt(INV.causasImed)&&invTxt(a.causasImed)){INV.causasImed=String(a.causasImed).trim();fe.push('causas imediatas')}
+  if(!invTxt(INV.causaRaiz)&&invTxt(a.causaRaiz)){INV.causaRaiz=String(a.causaRaiz).trim();fe.push('causa raiz')}
+  if(!invTxt(INV.verificar)&&Array.isArray(a.verificar)&&a.verificar.length){INV.verificar=a.verificar.map(invTxt).filter(Boolean).join('\n');fe.push('pontos a verificar')}
+  if(!fe.length){toast('Nada foi preenchido: os campos de análise já tinham conteúdo.',6000);return}
+  INV.iaGerada=true;
+  const ab=[...document.querySelectorAll('.inv-sec')].map(d=>d.open);
+  const bd=document.querySelector('#ivOv .bd');if(bd){const y=bd.scrollTop;bd.innerHTML=invCorpo();[...bd.querySelectorAll('.inv-sec')].forEach((d,i)=>d.open=ab[i]);bd.scrollTop=y}
+  toast('Rascunho preenchido ('+fe.join(', ')+'). Revise tudo antes de salvar.',8000);
+ }catch(e){console.warn(e);toast('Não consegui falar com o servidor da IA.',6000)}
+ finally{tg.remove();const b2=document.getElementById('ivIa');if(b2)b2.disabled=false}
+}
+
 /* ---- lista ---- */
 VIEWS.invest=()=>{
  let l=L('invest');if(S.role==='empresa')l=l.filter(a=>a.empresaId===S.rid);else if(isC()&&S.fEmp)l=l.filter(a=>a.empresaId===S.fEmp);
@@ -3268,9 +3301,10 @@ function docInvest(a){
  if(a.fatores.length)h+=`<h3>Fatores que contribuíram</h3><ul>${a.fatores.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`;
  h+=`<h2>6. Conclusão</h2><h3>Causas imediatas</h3><p>${nl(a.causasImed||'—')}</p><h3>Causas básicas / causa raiz</h3><p>${nl(a.causaRaiz||'—')}</p><h3>Conclusão</h3><p>${nl(a.conclusao||'—')}</p>`;
  if(invTxt(a.recomend))h+=`<h3>Recomendações</h3><p>${nl(a.recomend)}</p>`;
+ if(invTxt(a.verificar))h+=`<h3>Pontos a verificar</h3>${lista(a.verificar)}`;
  h+=`<h3>Inventário de riscos do PGR</h3><p>${esc(a.pgr||'—')}${invTxt(a.pgrObs)?' — '+esc(a.pgrObs):''}</p>`;
  if(a.plano.length)h+=`<h2>7. Plano de ação</h2><table><tr><th>Ação</th><th style="width:70pt">Tipo</th><th>Responsável</th><th style="width:55pt">Prazo</th></tr>${a.plano.map(p=>`<tr><td>${nl(p.acao)}</td><td>${esc(p.tipo||'')}</td><td>${esc(p.resp||'—')}</td><td>${p.prazo?fd(p.prazo):'—'}</td></tr>`).join('')}</table>`;
- h+=`<div class="note">Este relatório registra fatos e condições para prevenir novos eventos; não tem a finalidade de atribuir culpa a pessoas. As informações estão classificadas como prova direta, depoimento ou suposição. Contém dados pessoais e de saúde: acesso restrito e guarda conforme a política da empresa e a LGPD.</div>`;
+ h+=`<div class="note">Este relatório registra fatos e condições para prevenir novos eventos; não tem a finalidade de atribuir culpa a pessoas. As informações estão classificadas como prova direta, depoimento ou suposição. Contém dados pessoais e de saúde: acesso restrito e guarda conforme a política da empresa e a LGPD.${a.iaGerada?' Partes da análise (árvore de causas, porquês e Ishikawa) começaram como rascunho gerado por inteligência artificial e foram revisadas pelo investigador; a responsabilidade pelo conteúdo é do investigador e do responsável técnico.':''}</div>`;
  h+=`<div class="sig"><div>${esc(a.invNome||'Investigador')}<span>Investigador${a.invReg?' · '+esc(a.invReg):''}</span></div><div>${esc(a.tecNome||'Responsável técnico')}<span>Responsável técnico${a.tecReg?' · '+esc(a.tecReg):''}</span></div><div>${esc(a.cipaNome||'Representante da CIPA')}<span>CIPA</span></div><div>${esc(a.empNome||'Representante da empresa')}<span>Empresa · data ____/____/______</span></div></div>`;
  return h;
 }
