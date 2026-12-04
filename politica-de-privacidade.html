@@ -70,6 +70,7 @@ a{color:var(--brand)}
 <ul>
 <li><b>Dentro do sistema:</b> a empresa-cliente vê os dados dos seus próprios colaboradores; a clínica vê apenas os dados ligados aos exames que ela mesma atende; o colaborador vê apenas os seus próprios dados. As respostas do checklist psicossocial não são vistas pela empresa — apenas pelo colaborador, pela clínica responsável e pela Consultoria.</li>
 <li><b>Fora do sistema:</b> os dados são hospedados em infraestrutura do Google (Firebase/Firestore, para login e banco de dados) e da Cloudflare (para a entrega do site). Esses provedores atuam como suboperadores, com suas próprias políticas de segurança e privacidade.</li>
+<li><b>Recurso opcional de inteligência artificial (investigação de acidentes):</b> quando a Consultoria ativa esse recurso e o usuário clica em "Sugerir análise com IA", o texto da investigação (relato, linha do tempo, depoimentos e barreiras) é enviado à Anthropic, PBC, que o processa para gerar um rascunho de análise. Esse conteúdo pode conter dados pessoais e dados de saúde. Os dados são enviados somente nessa ação, nunca automaticamente; fotos e arquivos anexados não são enviados. O rascunho é apenas uma sugestão e deve ser revisado pelo investigador responsável. Orientamos a não incluir nomes completos, CPF ou outros identificadores no texto enviado.</li>
 <li>Não compartilhamos dados com outras Consultorias: cada uma tem seus dados isolados dos demais clientes da Plataforma.</li>
 </ul>
 
