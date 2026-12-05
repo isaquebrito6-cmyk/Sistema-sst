@@ -3189,10 +3189,86 @@ function invRecorpo(){
  const ab=[...document.querySelectorAll('.inv-sec')].map(d=>d.open);
  const bd=document.querySelector('#ivOv .bd');if(bd){const y=bd.scrollTop;const imp=document.getElementById('ivImpTxt'),v=imp?imp.value:'';bd.innerHTML=invCorpo();[...bd.querySelectorAll('.inv-sec')].forEach((d,i)=>d.open=ab[i]);const i2=document.getElementById('ivImpTxt');if(i2)i2.value=v;bd.scrollTop=y}
 }
+/* ---- rascunho de causas SEM IA: lê o relato, acha frases de causa e monta barreiras, árvore, 5 porquês, Ishikawa e fatores ---- */
+const INV_CLASSES=[['medicao',/inspe[cç]|verifica[cç]|monitor|auditor|medi[cç][aã]o|checagem|checklist|fiscaliza/],['metodo',/procedimento|instru[cç]|ordem de servi|permiss|rotina|planejamento|supervis|acompanhamento|orienta[cç]|manobra|m[eé]todo|regra|norma/],['maquina',/freio|m[aá]quina|equipamento|prote[cç][aã]o|resguardo|empilhadeira|carrinho|dispositivo|sensor|parada de emerg|manuten|desgastad|quebrad|defeit|trava|alarme|ferramenta el/],['mao',/treinamento|capacita|experi[eê]ncia|pressa|cansa|fadiga|luva|epi\b|capacete|[oó]culos|aten[cç][aã]o|distra|habilita|novato|rec[eé]m|condi[cç][aã]o f[ií]sica|sem avisar|improvis/],['meio',/piso|molhad|chuva|escorreg|ilumina|ru[ií]do|calor|temperatura|rampa|espa[cç]o|ventila|antiderrapante|obstru|desn[ií]vel|clima|escada|sinaliza|poeira|vento|escuro/],['material',/caixa|peso|material|produto|pe[cç]a|subst[aâ]ncia|carga|embalagem/]];
+const invClasse=f=>{const n=norm(f);const r=INV_CLASSES.find(x=>x[1].test(n));return r?r[0]:''};
+const invCap=t=>{t=String(t||'').trim();return t?t[0].toUpperCase()+t.slice(1):t};
+const invLc=t=>{t=String(t||'').trim();return t&&!/^[A-ZÁÉÍÓÚ]{2,}/.test(t)?t[0].toLowerCase()+t.slice(1):t};
+function invCausasExtrai(txt){
+ const t=String(txt||'').replace(/\s+/g,' ').trim();if(!t)return {causas:[],mecanismo:''};
+ const out=[];let mec='';
+ const add=(f,tipo)=>{f=f.replace(/^(?:(?:porque|pois|que|e|ent[aã]o|quando|j[aá]|ao|mas)\s+)+/i,'').replace(/^[,;\s]+|[,;.\s]+$/g,'').trim();if(f.length<6||f.length>110)return;const k=norm(f);if(out.some(o=>{const q=norm(o.f);return q===k||q.includes(k)||k.includes(q)}))return;out.push({f,tipo,k:invClasse(f)})};
+ t.split(/(?<=[.!?])\s+/).forEach(sn=>{
+  let m;const re=/\b(?:porque|pois|devido (?:a|à|ao|aos|às)|em raz[aã]o (?:de|do|da)|por causa (?:de|do|da)|uma vez que|j[aá] que)\s+([^.;]{6,140})/gi;
+  while((m=re.exec(sn))){if(!mec){const pre=sn.slice(0,m.index).replace(/[,\s]+$/,'');if(pre.length>8)mec=pre.replace(/^(?:[A-ZÁÉÍÓÚa-zà-ú]+\.\s+)?/,'')}
+   const c=m[1].split(/\s+e\s+(?=[a-zà-ú]+(?:ou|eu|iu|ram|aram)\b)/i)[0].split(/,\s*(?:mas|e então)\b/i)[0];add(c,'causa')}
+  const rf=/\b((?:n[aã]o (?:havia|existia|tinha|possu[ií]a)|sem|falta de|aus[eê]ncia de|n[aã]o estava (?:usando|utilizando|com)|estava sem)\s+[^.,;]{3,70}?)(?=[.,;]| e (?:ele|ela|o|a|os|as)\b|$)/gi;
+  while((m=rf.exec(sn)))add(m[1],'ausente');
+  const rd=/\b((?:[\wÀ-ú-]+\s+){1,3}?(?:estava|estavam|encontrava-se)\s+(?:molhad[oa]s?|escorregadi[oa]s?|quebrad[oa]s?|desgastad[oa]s?|danificad[oa]s?|defeituos[oa]s?|levantad[oa]s?|desativad[oa]s?|obstru[ií]d[oa]s?|sujo|suja|sem manuten[cç][aã]o)(?:(?!\s+e\s)[^.,;]){0,30})/gi;
+  while((m=rd.exec(sn)))add(m[1],'defeito');
+ });
+ return {causas:out.slice(0,12),mecanismo:mec.length>140?mec.slice(0,140):mec};
+}
+function invCausasLocal(){
+ const fe=[],fonte=[INV.relato,INV.atividade,INV.causasImed].filter(invTxt).join('. ');
+ const {causas,mecanismo}=invCausasExtrai(fonte);if(!causas.length)return fe;
+ const camada=c=>c.k==='metodo'||c.k==='medicao'?2:c.tipo==='ausente'?1:0;
+ const ord=causas.slice().sort((a,b)=>camada(a)-camada(b));
+ // Ishikawa (só grupos vazios)
+ const g={};causas.forEach(c=>{if(c.k)(g[c.k]=g[c.k]||[]).push(invCap(c.f))});let nm=0;
+ Object.keys(g).forEach(k=>{if(!invTxt(INV.m6[k])){INV.m6[k]=g[k].join('\n');nm++}});if(nm)fe.push('Ishikawa');
+ // barreiras (só se não houver nenhuma preenchida)
+ if(!INV.barreiras.some(b=>invTxt(b.b))){
+  const bs=[];
+  causas.forEach(c=>{
+   const n=norm(c.f),prot=/piso antiderrapante|prote[cç]|resguardo|luva|epi\b|capacete|[oó]culos|guarda-corpo|sinaliza|bloqueio|trava|alarme|freio|sensor|parada de emerg|treinamento|procedimento|inspe[cç]|supervis/.test(n);
+   if(!prot)return;
+   if(c.tipo==='ausente'){const ne=/n[aã]o estava (usando|utilizando|com)|estava sem/.test(n);const nome=invCap(c.f.replace(/^(?:n[aã]o (?:havia|existia|tinha|possu[ií]a)|sem|falta de|aus[eê]ncia de|n[aã]o estava (?:usando|utilizando|com)|estava sem)\s+/i,''));bs.push({b:nome,existia:ne?'Sim':'Não',funcionou:'Não',obs:ne?'Existia, mas não estava em uso.':'Não havia no local.'})}
+   else if(c.tipo==='defeito')bs.push({b:invCap(c.f),existia:'Sim',funcionou:'Não',obs:'Estava em condição inadequada.'});
+  });
+  if(bs.length){INV.barreiras=bs.slice(0,6);fe.push('barreiras ('+INV.barreiras.length+')')}
+ }
+ // árvore (só se vazia)
+ const vazia=!invTxt(INV.arvore.txt)&&!(INV.arvore.filhos||[]).length;
+ if(vazia){
+  const topo=invTxt(INV.lesao)?(INV.tipo&&INV.tipo!==INV_TIPOS[3]?'Acidente com ':'Evento: ')+INV.lesao:(INV.tipo||'Evento');
+  const no=t=>({id:uid(),txt:invCap(t),nat:'var',raiz:false,filhos:[]});
+  const r=INV.arvore;r.txt=topo;r.nat='var';
+  const base=mecanismo?no(mecanismo):r;if(mecanismo)r.filhos=[base];
+  const c0=ord.filter(c=>camada(c)<2).map(c=>no(c.f)),c2=ord.filter(c=>camada(c)===2).map(c=>no(c.f));
+  base.filhos=c0;if(c2.length){if(c0.length)c0[c0.length-1].filhos=c2;else base.filhos=c2}
+  fe.push('árvore de causas')
+ }
+ // 5 porquês (só se vazio)
+ if(INV.porques.every(x=>!invTxt(x))){
+  const frases=[];if(mecanismo)frases.push(mecanismo);ord.forEach(c=>frases.push(c.f));
+  const lis=frases.slice(0,5).map(f=>'Porque '+invLc(f.replace(/^(?:porque\s+)/i,'')));
+  if(lis.length){INV.porques=[...lis,...['','','','','']].slice(0,5);if(!invTxt(INV.pqProblema))INV.pqProblema=invTxt(INV.lesao)?'Ocorreu '+invLc(INV.lesao):(mecanismo||'');fe.push('5 porquês')}
+ }
+ // fatores que contribuíram
+ const add=pre=>{const f=INV_FATORES.find(x=>x.startsWith(pre));if(f&&!INV.fatores.includes(f)){INV.fatores.push(f);return 1}return 0};let nf=0;
+ causas.forEach(c=>{const n=norm(c.f);
+  if(/luva|epi\b|capacete|[oó]culos/.test(n))nf+=add('EPI');
+  else if(c.k==='mao')nf+=add('Treinamento');
+  else if(c.k==='metodo')nf+=add('Procedimento');
+  else if(c.k==='maquina')nf+=add('Máquina');
+  else if(c.k==='meio')nf+=add('Ambiente');
+  else if(c.k==='medicao')nf+=add('Manutenção');
+  if(/prote[cç]|resguardo|guarda-corpo|antiderrapante|sinaliza/.test(n))nf+=add('Proteção coletiva')});
+ if(nf)fe.push('fatores');
+ return fe;
+}
+function invCausasLocalBtn(){
+ if(!invTxt(INV.relato)&&!invTxt(INV.atividade)&&!invTxt(INV.causasImed)){toast('Escreva ou cole o relato do evento primeiro.',5000);return}
+ const fe=invCausasLocal();
+ if(!fe.length){toast('Não achei frases de causa no relato (como "porque…", "sem…", "não havia…") ou os campos já estão preenchidos.',8000);return}
+ invRecorpo();toast('Rascunho feito: '+fe.join(', ')+'. É só uma sugestão: revise, marque a causa raiz e complete.',10000);
+}
 function invImportar(){
  const el=document.getElementById('ivImpTxt'),txt=el?el.value.trim():'';
  if(txt.length<30){toast('Cole primeiro o texto do relato (pelo menos algumas frases).',5000);return}
  const p=invExtrai(txt);p._texto=txt;const fe=invAplicaImport(p);
+ const fc=invCausasLocal();fc.forEach(x=>fe.push(x));
  if(!fe.length){toast('Nada foi preenchido: os campos já tinham conteúdo ou o texto não trouxe dados reconhecíveis.',7000);return}
  INV.importado=true;invRecorpo();const e2=document.getElementById('ivImpTxt');if(e2)e2.value='';
  toast('Preenchido: '+fe.join(', ')+'. Confira tudo antes de salvar.',9000);
@@ -3223,6 +3299,7 @@ function invCorpo(){
  invSec(3,'Fotos e documentos',`<h4 class="inv-h">Fotos</h4><p class="inv-help">Até ${INV_MAX_FOTOS} fotos. Elas são reduzidas automaticamente para caber no plano gratuito. Fotografe o local, a máquina, as marcas e o que estava ao redor. Evite mostrar rostos quando não for necessário.</p><div id="iv_fotos">${invFotos()}</div><h4 class="inv-h">Documentos reunidos</h4><div id="iv_docs">${invDocs()}</div>`,false)+
  invSec(4,'Depoimentos',`<p class="inv-help">Ouça o acidentado, as testemunhas e o supervisor. Depoimento é prova indireta; confirme com fatos sempre que puder.</p><div id="iv_depos">${invDepos()}</div>`,false)+
  invSec(5,'Análise das causas',
+  `<div class="inv-ia" style="margin-bottom:8px"><button type="button" class="btn s" data-iv="causasLocal">${ic('check')}Montar rascunho a partir do relato (sem IA)</button><span class="sm muted">Procura no relato frases como "porque…", "sem…", "não havia…" e preenche, só onde estiver vazio, barreiras, árvore, 5 porquês, Ishikawa e fatores. Não usa internet nem custa nada; é só um ponto de partida.</span></div>`+
   `<div class="inv-ia"><button type="button" class="btn s p" data-iv="ia" id="ivIa">${ic('search')}Sugerir análise com IA</button><span class="sm muted">Lê o relato, a linha do tempo e os depoimentos e preenche, <b>só onde estiver vazio</b>, um rascunho da árvore de causas, dos 5 porquês e do Ishikawa. Revise tudo: a sugestão pode errar. O texto do relato é enviado a um serviço de IA.</span></div><p class="inv-help">Não precisa usar todos os métodos. Use os que ajudam neste caso: a árvore de causas serve para acidentes com várias causas; os 5 Porquês, quando a sequência é simples.</p>
   <h4 class="inv-h">A. Barreiras (o que deveria ter impedido o acidente)</h4><div id="iv_barreiras">${invBarreiras()}</div>
   <h4 class="inv-h">B. Árvore de causas</h4><p class="inv-help">Comece pelo evento final (a lesão ou o dano). Para cada fato, pergunte: <b>o que foi necessário para isto acontecer?</b> Cada resposta vira um antecedente. Marque "Variação" quando era algo fora do habitual (ex.: a peça emperrou) e "Situação habitual" quando já fazia parte do trabalho (ex.: não havia proteção). Marque "Causa raiz" onde a investigação chega à origem.</p><div id="iv_arvore">${invArvore()}</div>
@@ -3297,6 +3374,7 @@ function invClique(e){
  else if(a==='acoes')invEnviarAcoes();
  else if(a==='ia')invSugerir();
  else if(a==='imp')invImportar();
+ else if(a==='causasLocal')invCausasLocalBtn();
  else if(a==='impIa')invImportarIa();
 }
 async function invColarBotao(){

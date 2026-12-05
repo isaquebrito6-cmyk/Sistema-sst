@@ -261,3 +261,6 @@ Sem a chave, o botão avisa que o recurso não está ativado. A função só ace
 
 ### Relatório da investigação: só o que foi preenchido
 Campos, tabelas e seções sem conteúdo não aparecem no relatório, e a numeração das seções se ajusta. O diagrama de Ishikawa agora é um desenho de espinha de peixe (6M), mostrado ao vivo na tela da investigação e no relatório quando há causas preenchidas.
+
+### Rascunho de causas sem IA
+Ao importar um relato (e no botão "Montar rascunho a partir do relato (sem IA)", na análise das causas), o sistema procura frases de causa ("porque…", "sem…", "não havia…", "estava desgastado") e preenche, só onde estiver vazio: barreiras, árvore de causas, 5 porquês, Ishikawa (6M) e fatores. A causa raiz fica para o investigador marcar.
