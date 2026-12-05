@@ -250,7 +250,7 @@ Em Contas a receber, o botão **Nota** copia os dados do cliente e do serviço e
 O exame clínico vence sempre 12 meses após a data do exame. Em **Configurações → Vencimento dos ASOs**, o botão "Ajustar todos para 12 meses" corrige ASOs antigos com outra data de "próximo exame".
 
 ## Sugestão de análise por IA (Investigação de acidentes)
-O botão "Sugerir análise com IA" chama a função `functions/api/investigar.js` (Cloudflare Pages Functions). Para ativar:
+O botão "Sugerir análise com IA" chama a função `worker/investigar.js` (Cloudflare Workers, ligada por `worker/index.js` e `wrangler.jsonc`). Para ativar:
 1. Crie uma chave em console.anthropic.com (API Keys).
 2. Cloudflare → Workers e Pages → projeto do sistema → Configurações → Variáveis de ambiente: adicione `ANTHROPIC_API_KEY` (secreta) e faça um novo deploy.
 Sem a chave, o botão avisa que o recurso não está ativado. A função só aceita usuários logados (token do Firebase verificado).
@@ -276,4 +276,7 @@ O relatório agora segue o modelo do estudo de caso da empilhadeira: faixa amare
 - O rascunho sem IA dos 5 porquês agora monta uma cadeia: o que aconteceu (1ª frase do relato) → condição do local → proteção ausente → causa de gestão. Só preenche o que o relato sustenta; o resto fica vazio para o investigador completar. O prompt da IA também exige essa cadeia.
 
 ## Estudo do caso com IA
-O botão "Estudo do caso com IA" (investigação, seção de análise) agora monta o estudo completo a partir do relato: título, potencial de gravidade, árvore, 5 porquês ligados ao relato (e segunda cadeia quando houver duas linhas de causa), Ishikawa, causas imediatas, causa raiz, conclusão, recomendações, lição, eficácia e plano de ação (com tipo, responsável e prazo). Preenche só o que está vazio; "Refazer com IA (substitui)" troca tudo (pede confirmação). Exige `ANTHROPIC_API_KEY` no Cloudflare e a função `functions/api/investigar.js` publicada. Sem IA continua o rascunho por regras, que apenas reorganiza o que está no relato.
+O botão "Estudo do caso com IA" (investigação, seção de análise) agora monta o estudo completo a partir do relato: título, potencial de gravidade, árvore, 5 porquês ligados ao relato (e segunda cadeia quando houver duas linhas de causa), Ishikawa, causas imediatas, causa raiz, conclusão, recomendações, lição, eficácia e plano de ação (com tipo, responsável e prazo). Preenche só o que está vazio; "Refazer com IA (substitui)" troca tudo (pede confirmação). Exige `ANTHROPIC_API_KEY` no Cloudflare e o deploy do Worker concluído. Sem IA continua o rascunho por regras, que apenas reorganiza o que está no relato.
+
+## Estrutura para o Cloudflare (Workers Builds)
+Os arquivos do site ficam em `public/`; `worker/index.js` atende `/api/*` e entrega o resto como arquivos estáticos; `wrangler.jsonc` liga tudo (`keep_vars` mantém as variáveis e segredos do painel, como `ANTHROPIC_API_KEY`). A pasta `functions/` (modelo do Cloudflare Pages) foi removida: com ela, o deploy do Workers falhava a cada envio. O comando de deploy continua `npx wrangler deploy`.
