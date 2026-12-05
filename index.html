@@ -3325,7 +3325,7 @@ function invCorpo(){
  invSec(4,'Depoimentos',`<p class="inv-help">Ouça o acidentado, as testemunhas e o supervisor. Depoimento é prova indireta; confirme com fatos sempre que puder.</p><div id="iv_depos">${invDepos()}</div>`,false)+
  invSec(5,'Análise das causas',
   `<div class="inv-ia" style="margin-bottom:8px"><button type="button" class="btn s" data-iv="causasLocal">${ic('check')}Montar rascunho a partir do relato (sem IA)</button><span class="sm muted">Procura no relato frases como "porque…", "sem…", "não havia…" e preenche, só onde estiver vazio, barreiras, árvore, 5 porquês, Ishikawa e fatores. Não usa internet nem custa nada; é só um ponto de partida.</span></div>`+
-  `<div class="inv-ia"><button type="button" class="btn s p" data-iv="ia" id="ivIa">${ic('search')}Sugerir análise com IA</button><span class="sm muted">Lê o relato, a linha do tempo e os depoimentos e preenche, <b>só onde estiver vazio</b>, um rascunho da árvore de causas, dos 5 porquês e do Ishikawa. Revise tudo: a sugestão pode errar. O texto do relato é enviado a um serviço de IA.</span></div><p class="inv-help">Não precisa usar todos os métodos. Use os que ajudam neste caso: a árvore de causas serve para acidentes com várias causas; os 5 Porquês, quando a sequência é simples.</p>
+  `<div class="inv-ia"><button type="button" class="btn s p" data-iv="ia" id="ivIa">${ic('search')}Estudo do caso com IA</button><button type="button" class="btn s" data-iv="iaSub">Refazer com IA (substitui)</button><span class="sm muted">Lê o relato, a linha do tempo e os depoimentos e monta o estudo do caso: árvore de causas, 5 porquês ligados ao relato, Ishikawa, conclusão, potencial de gravidade, lição e plano de ação. O botão da esquerda preenche <b>só o que estiver vazio</b>; "Refazer" substitui tudo. Revise tudo: a sugestão pode errar. O texto do relato é enviado a um serviço de IA.</span></div><p class="inv-help">Não precisa usar todos os métodos. Use os que ajudam neste caso: a árvore de causas serve para acidentes com várias causas; os 5 Porquês, quando a sequência é simples.</p>
   <h4 class="inv-h">A. Barreiras (o que deveria ter impedido o acidente)</h4><div id="iv_barreiras">${invBarreiras()}</div>
   <h4 class="inv-h">B. Árvore de causas</h4><p class="inv-help">Comece pelo evento final (a lesão ou o dano). Para cada fato, pergunte: <b>o que foi necessário para isto acontecer?</b> Cada resposta vira um antecedente. Marque "Variação" quando era algo fora do habitual (ex.: a peça emperrou) e "Situação habitual" quando já fazia parte do trabalho (ex.: não havia proteção). Marque "Causa raiz" onde a investigação chega à origem.</p><div id="ivArvSvg" class="inv-fish">${invArvSvg(INV)}</div><div id="iv_arvore">${invArvore()}</div>
   <h4 class="inv-h">C. Cinco porquês</h4><div class="fg">${ivW('Problema',ivI('pqProblema',INV.pqProblema,'placeholder="Ex.: o trabalhador teve o dedo cortado"'),6)}</div><div id="iv_porques" style="margin-top:8px">${invPorques()}</div><details class="inv-sec" style="margin-top:8px"${invTxt(INV.pqProblema2)?' open':''}><summary style="cursor:pointer;font-weight:600">Segunda cadeia de porquês (opcional)</summary><p class="inv-help">Use quando há duas linhas de causa independentes (por exemplo, a visão da operadora e a posição dos racks).</p><div class="fg">${ivW('Problema da segunda cadeia',ivI('pqProblema2',INV.pqProblema2,'placeholder="Ex.: o rack ficou encostado na parede"'),6)}</div><div style="margin-top:8px">${invPorques2()}</div></details><div class="fg" style="margin-top:8px">${ivW('Causa raiz encontrada',ivI('pqRaiz',INV.pqRaiz),6)}</div>
@@ -3399,7 +3399,8 @@ function invClique(e){
  else if(a==='pqAdd'){INV.porques.push('');invRe('porques')}
  else if(a==='pqDel'){INV.porques.pop();invRe('porques')}
  else if(a==='acoes')invEnviarAcoes();
- else if(a==='ia')invSugerir();
+ else if(a==='ia')invSugerir(false);
+ else if(a==='iaSub')invSugerir(true);
  else if(a==='imp')invImportar();
  else if(a==='causasLocal')invCausasLocalBtn();
  else if(a==='impIa')invImportarIa();
@@ -3464,30 +3465,41 @@ function abrirInvest(id,pre){
 
 /* ---- sugestão de análise por IA (rascunho; só preenche o que está vazio) ---- */
 function invDaIa(n){return {id:uid(),txt:invTxt(n&&n.txt),nat:n&&n.nat==='hab'?'hab':'var',raiz:!!(n&&n.raiz),filhos:Array.isArray(n&&n.filhos)?n.filhos.slice(0,12).map(invDaIa):[]}}
-async function invSugerir(){
+async function invSugerir(sub){
+ sub=sub===true;
  const btn=document.getElementById('ivIa');
- if(!window.FB||!FB.auth||!FB.auth.currentUser){toast('A sugestão por IA só funciona com o login da nuvem (não no modo local).',6000);return}
+ if(!window.FB||!FB.auth||!FB.auth.currentUser){toast('A análise por IA só funciona com o login da nuvem (não no modo local).',6000);return}
+ if(!invTxt(INV.relato)&&!invTxt(INV.atividade)){toast('Escreva ou cole o relato do evento antes.',5000);return}
+ if(sub&&!window.__ivSubOk){ask('Refazer a análise com IA? Isso SUBSTITUI árvore, porquês, Ishikawa, conclusão, plano e demais campos da análise pelo que a IA sugerir.','Refazer',()=>{window.__ivSubOk=true;invSugerir(true)});return}
+ window.__ivSubOk=false;
  const c=G('colaboradores',INV.colabId)||{};
  const corpo={tipo:INV.tipo,gravidade:INV.gravidade,lesao:INV.lesao,agente:INV.agente,local:INV.local,funcao:c.funcao,atividade:INV.atividade,normal:INV.normal,relato:INV.relato,tempo:INV.tempo,depos:INV.depos,barreiras:INV.barreiras};
- if(btn)btn.disabled=true;const tg=toast('Analisando o relato… pode levar até 40 segundos.',60000);
+ if(btn)btn.disabled=true;const tg=toast('Analisando o caso… pode levar até 60 segundos.',90000);
  try{
   const tk=await FB.auth.currentUser.getIdToken();
   const r=await fetch('/api/investigar',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tk},body:JSON.stringify(corpo)});
   let j={};try{j=await r.json()}catch(e){}
-  if(!r.ok||!j.ok){toast(j.msg||'Não foi possível gerar a sugestão agora.',7000);return}
-  const a=j.analise||{},fe=[];
-  if(a.arvore&&invTxt(a.arvore.txt)&&!invTxt(INV.arvore.txt)&&!(INV.arvore.filhos||[]).length){const n=invDaIa(a.arvore);n.id='r';n.raiz=false;INV.arvore=n;fe.push('árvore de causas')}
-  if(!INV.porques.some(invTxt)&&Array.isArray(a.porques)&&a.porques.some(invTxt)){INV.porques=a.porques.slice(0,8).map(x=>invTxt(x));if(!invTxt(INV.pqProblema))INV.pqProblema=invTxt(a.pqProblema);if(!invTxt(INV.pqRaiz))INV.pqRaiz=invTxt(a.pqRaiz);fe.push('5 porquês')}
-  if(a.m6&&typeof a.m6==='object'){let m=0;INV_M6.forEach(([k])=>{if(!invTxt(INV.m6[k])&&invTxt(a.m6[k])){INV.m6[k]=String(a.m6[k]).trim();m++}});if(m)fe.push('Ishikawa')}
-  if(!INV.fatores.length&&Array.isArray(a.fatores)){INV.fatores=a.fatores.filter(f=>INV_FATORES.includes(f));if(INV.fatores.length)fe.push('fatores')}
-  if(!invTxt(INV.causasImed)&&invTxt(a.causasImed)){INV.causasImed=String(a.causasImed).trim();fe.push('causas imediatas')}
-  if(!invTxt(INV.causaRaiz)&&invTxt(a.causaRaiz)){INV.causaRaiz=String(a.causaRaiz).trim();fe.push('causa raiz')}
-  if(!invTxt(INV.verificar)&&Array.isArray(a.verificar)&&a.verificar.length){INV.verificar=a.verificar.map(invTxt).filter(Boolean).join('\n');fe.push('pontos a verificar')}
-  if(!fe.length){toast('Nada foi preenchido: os campos de análise já tinham conteúdo.',6000);return}
+  if(!r.ok||!j.ok){toast(j.msg||'Não foi possível gerar a análise agora.',7000);return}
+  const a=j.analise||{},fe=[],vz=k=>sub||!invTxt(INV[k]);
+  const txt=(k,rot)=>{if(invTxt(a[k])&&vz(k)){INV[k]=String(a[k]).trim();fe.push(rot)}};
+  txt('titulo','título');txt('potencial','potencial de gravidade');
+  if(a.arvore&&invTxt(a.arvore.txt)&&(sub||(!invTxt(INV.arvore.txt)&&!(INV.arvore.filhos||[]).length))){const n=invDaIa(a.arvore);n.id='r';n.raiz=false;INV.arvore=n;fe.push('árvore de causas')}
+  if(Array.isArray(a.porques)&&a.porques.some(invTxt)&&(sub||!INV.porques.some(invTxt))){INV.porques=a.porques.slice(0,8).map(x=>invTxt(x));if(sub||!invTxt(INV.pqProblema))INV.pqProblema=invTxt(a.pqProblema);if(sub||!invTxt(INV.pqRaiz))INV.pqRaiz=invTxt(a.pqRaiz);fe.push('5 porquês')}
+  if(Array.isArray(a.porques2)&&a.porques2.some(invTxt)&&(sub||!(INV.porques2||[]).some(invTxt))){INV.porques2=[...a.porques2.map(x=>invTxt(x)),'','','','',''].slice(0,5);INV.pqProblema2=invTxt(a.pqProblema2);fe.push('segunda cadeia de porquês')}
+  else if(sub){INV.porques2=['','','','',''];INV.pqProblema2=''}
+  if(a.m6&&typeof a.m6==='object'){let m=0;INV_M6.forEach(([k])=>{if((sub||!invTxt(INV.m6[k]))&&invTxt(a.m6[k])){INV.m6[k]=String(a.m6[k]).trim();m++}});if(m)fe.push('Ishikawa')}
+  if(Array.isArray(a.fatores)&&(sub||!INV.fatores.length)){const f=a.fatores.filter(x=>INV_FATORES.includes(x));if(f.length){INV.fatores=f;fe.push('fatores')}}
+  txt('causasImed','causas imediatas');txt('causaRaiz','causa raiz');txt('conclusao','conclusão');txt('recomend','recomendações');txt('licao','lição aprendida');txt('eficacia','verificação de eficácia');
+  if(Array.isArray(a.verificar)&&a.verificar.length&&vz('verificar')){INV.verificar=a.verificar.map(invTxt).filter(Boolean).join('\n');fe.push('pontos a verificar')}
+  if(Array.isArray(a.plano)&&a.plano.some(x=>invTxt(x&&x.acao))&&(sub?!INV.plano.some(x=>x.acaoId):!INV.plano.some(x=>invTxt(x.acao)))){
+   const tp=['Imediata (contenção)','Proibição','Engenharia','Obrigação','Gestão','Treinamento','Corretiva','Preventiva'];
+   const mantem=INV.plano.filter(x=>x.acaoId);
+   INV.plano=[...mantem,...a.plano.filter(x=>invTxt(x&&x.acao)).slice(0,10).map(x=>({id:uid(),acao:invTxt(x.acao),tipo:tp.includes(x.tipo)?x.tipo:'Corretiva',resp:invTxt(x.resp),prazo:Number(x.dias)>0?addD(today(),Math.min(365,Math.round(Number(x.dias)))):''}))];fe.push('plano de ação ('+a.plano.length+')')}
+  if(!fe.length){toast('Nada foi preenchido: os campos já tinham conteúdo. Use "Refazer com IA" para substituir.',7000);return}
   INV.iaGerada=true;
   const ab=[...document.querySelectorAll('.inv-sec')].map(d=>d.open);
   const bd=document.querySelector('#ivOv .bd');if(bd){const y=bd.scrollTop;bd.innerHTML=invCorpo();[...bd.querySelectorAll('.inv-sec')].forEach((d,i)=>d.open=ab[i]);bd.scrollTop=y}
-  toast('Rascunho preenchido ('+fe.join(', ')+'). Revise tudo antes de salvar.',8000);
+  toast('Estudo do caso preenchido ('+fe.join(', ')+'). Revise tudo antes de salvar.',9000);
  }catch(e){console.warn(e);toast('Não consegui falar com o servidor da IA.',6000)}
  finally{tg.remove();const b2=document.getElementById('ivIa');if(b2)b2.disabled=false}
 }

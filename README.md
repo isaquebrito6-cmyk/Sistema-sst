@@ -274,3 +274,6 @@ O relatório agora segue o modelo do estudo de caso da empilhadeira: faixa amare
 ## PDF do relatório de investigação e 5 porquês coerentes
 - O relatório de investigação agora tem a opção **PDF** (A4, várias páginas, cortando entre blocos, sem partir linhas de tabela ou figuras). Usa os mesmos geradores do PDF dos certificados (precisa de internet para carregá-los; se não houver, use Imprimir → Salvar como PDF).
 - O rascunho sem IA dos 5 porquês agora monta uma cadeia: o que aconteceu (1ª frase do relato) → condição do local → proteção ausente → causa de gestão. Só preenche o que o relato sustenta; o resto fica vazio para o investigador completar. O prompt da IA também exige essa cadeia.
+
+## Estudo do caso com IA
+O botão "Estudo do caso com IA" (investigação, seção de análise) agora monta o estudo completo a partir do relato: título, potencial de gravidade, árvore, 5 porquês ligados ao relato (e segunda cadeia quando houver duas linhas de causa), Ishikawa, causas imediatas, causa raiz, conclusão, recomendações, lição, eficácia e plano de ação (com tipo, responsável e prazo). Preenche só o que está vazio; "Refazer com IA (substitui)" troca tudo (pede confirmação). Exige `ANTHROPIC_API_KEY` no Cloudflare e a função `functions/api/investigar.js` publicada. Sem IA continua o rascunho por regras, que apenas reorganiza o que está no relato.
