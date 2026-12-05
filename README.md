@@ -258,3 +258,6 @@ Sem a chave, o botão avisa que o recurso não está ativado. A função só ace
 ### Investigação: importar relato e cores de segurança
 - **Importar relato:** no alto da investigação, cole o texto do laudo ou da mensagem. "Preencher a partir do texto" lê rótulos como "Data:", "Local:", "14:30 - …" e "Depoimento de Fulano (cargo): …" no próprio aparelho. "Ler com IA" usa `/api/investigar` (modo `extrair`) para textos livres. Só preenche campos vazios.
 - **Cores (NR-26):** verde = confirmado/funcionou/em dia; amarelo = atenção/depoimento/prazo próximo; laranja = alerta/variação; vermelho = falha/suposição/vencido; azul = informação/situação habitual. Valem na tela e no relatório impresso.
+
+### Relatório da investigação: só o que foi preenchido
+Campos, tabelas e seções sem conteúdo não aparecem no relatório, e a numeração das seções se ajusta. O diagrama de Ishikawa agora é um desenho de espinha de peixe (6M), mostrado ao vivo na tela da investigação e no relatório quando há causas preenchidas.

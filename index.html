@@ -293,6 +293,7 @@ input[type=checkbox],input[type=radio]{width:auto;min-height:0;accent-color:var(
 .inv-nd{border:1.5px solid var(--line);border-left:5px solid #C0392B;border-radius:8px;padding:8px;background:var(--sf)}
 .inv-nd{border-left-color:#F28C28}.inv-nd.hab{border-left-color:#2A62C9}.inv-nd.raiz{outline:3px solid #D93A32}
 /* cores de segurança (NR-26): vermelho = perigo/falha, laranja = alerta, amarelo = atenção, verde = seguro/confirmado, azul = informação/habitual */
+.fish{margin:6pt 0;page-break-inside:avoid}.inv-fish{margin:10px 0 4px;border:1px solid var(--line,#d6dbe1);border-radius:10px;padding:8px;background:#fff;overflow-x:auto}.inv-fish svg{min-width:640px}
 .sc{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:700;font-size:12px;color:#fff;background:#6b7280}
 .sc-r{background:#D93A32}.sc-o{background:#F28C28}.sc-y{background:#F2C200;color:#222}.sc-g{background:#2E9E4F}.sc-b{background:#2A62C9}.sc-k{background:#7A1A14}
 [data-sc]{border-left:6px solid #9aa0a6!important}[data-sc=r]{border-left-color:#D93A32!important}[data-sc=o]{border-left-color:#F28C28!important}[data-sc=y]{border-left-color:#F2C200!important}[data-sc=g]{border-left-color:#2E9E4F!important}[data-sc=b]{border-left-color:#2A62C9!important}
@@ -3219,7 +3220,7 @@ function invCorpo(){
   <h4 class="inv-h">A. Barreiras (o que deveria ter impedido o acidente)</h4><div id="iv_barreiras">${invBarreiras()}</div>
   <h4 class="inv-h">B. Árvore de causas</h4><p class="inv-help">Comece pelo evento final (a lesão ou o dano). Para cada fato, pergunte: <b>o que foi necessário para isto acontecer?</b> Cada resposta vira um antecedente. Marque "Variação" quando era algo fora do habitual (ex.: a peça emperrou) e "Situação habitual" quando já fazia parte do trabalho (ex.: não havia proteção). Marque "Causa raiz" onde a investigação chega à origem.</p><div id="iv_arvore">${invArvore()}</div>
   <h4 class="inv-h">C. Cinco porquês</h4><div class="fg">${ivW('Problema',ivI('pqProblema',INV.pqProblema,'placeholder="Ex.: o trabalhador teve o dedo cortado"'),6)}</div><div id="iv_porques" style="margin-top:8px">${invPorques()}</div><div class="fg" style="margin-top:8px">${ivW('Causa raiz encontrada',ivI('pqRaiz',INV.pqRaiz),6)}</div>
-  <h4 class="inv-h">D. Diagrama de Ishikawa (6M)</h4><p class="inv-help">Uma causa por linha, em cada grupo.</p><div class="fg">${INV_M6.map(([k,l])=>ivW(l,`<textarea rows="3" data-m6="${k}">${esc(INV.m6[k]||'')}</textarea>`,3)).join('')}</div>
+  <h4 class="inv-h">D. Diagrama de Ishikawa (6M)</h4><p class="inv-help">Uma causa por linha, em cada grupo.</p><div id="ivFish" class="inv-fish">${invFishSvg(INV)}</div><div class="fg">${INV_M6.map(([k,l])=>ivW(l,`<textarea rows="3" data-m6="${k}">${esc(INV.m6[k]||'')}</textarea>`,3)).join('')}</div>
   <h4 class="inv-h">E. Fatores que contribuíram</h4><div class="inv-fat">${INV_FATORES.map(f=>`<label class="chk"><input type="checkbox" data-fat="${esc(f)}" ${INV.fatores.includes(f)?'checked':''}><span>${esc(f)}</span></label>`).join('')}</div>`,false)+
  invSec(6,'Conclusão',`<div class="fg">${ivW('Causas imediatas',ivT('causasImed',INV.causasImed,3,'O que levou diretamente à lesão ou ao dano'),6)+ivW('Causas básicas / causa raiz',ivT('causaRaiz',INV.causaRaiz,3,'Falhas de gestão, procedimento, projeto, treinamento… que permitiram o evento'),6)+ivW('Conclusão da investigação',ivT('conclusao',INV.conclusao,4),6)+ivW('Recomendações',ivT('recomend',INV.recomend,3),6)+ivW('Inventário de riscos do PGR',ivS('pgr',INV.pgr,INV_PGR),3,'A NR-1 (1.5.5.5.2) pede que a análise forneça evidências para revisar as medidas de prevenção.')+ivW('Observações sobre o PGR',ivI('pgrObs',INV.pgrObs),3)+ivW('Situação da investigação',ivS('status',INV.status,['Em andamento','Concluída']),3)+ivW('Pontos a verificar / informações que faltam',ivT('verificar',INV.verificar,3,'Uma por linha'),6)}</div>`,false)+
  invSec(7,'Plano de ação e responsáveis',`<div id="iv_plano">${invPlano()}</div><div style="margin-top:8px"><button type="button" class="btn s" data-iv="acoes">${ic('tasks')}Enviar as ações novas ao Plano de ação</button></div><h4 class="inv-h">Quem assina o relatório</h4><div class="fg">${ivW('Investigador (nome)',ivI('invNome',INV.invNome),3)+ivW('Função / registro profissional',ivI('invReg',INV.invReg),3)+ivW('Responsável técnico (nome)',ivI('tecNome',INV.tecNome),3)+ivW('Registro profissional',ivI('tecReg',INV.tecReg),3)+ivW('Representante da CIPA',ivI('cipaNome',INV.cipaNome),3)+ivW('Representante da empresa',ivI('empNome',INV.empNome),3)}</div>`,false);
@@ -3266,7 +3267,7 @@ function invEdita(e){
  else if(t.dataset.tn){const n=invNo(t.dataset.tn);if(!n)return;
   if(t.dataset.tf==='txt')n.txt=v;
   else if(fim){if(t.dataset.tf==='nat')n.nat=v;else n.raiz=v;invRe('arvore')}}
- else if(t.dataset.m6)INV.m6[t.dataset.m6]=v;
+ else if(t.dataset.m6){INV.m6[t.dataset.m6]=v;const f=document.getElementById('ivFish');if(f)f.innerHTML=invFishSvg(INV)}
  else if(t.dataset.pq!==undefined)INV.porques[+t.dataset.pq]=v;
  else if(t.dataset.doc){const d=INV.docs[t.dataset.doc]=INV.docs[t.dataset.doc]||{};d[t.dataset.df]=v}
  else if(t.dataset.fat){const s=new Set(INV.fatores);if(v)s.add(t.dataset.fat);else s.delete(t.dataset.fat);INV.fatores=[...s]}
@@ -3391,6 +3392,32 @@ VIEWS.invest=()=>{
 };
 /* ---- relatório ---- */
 function invRelatorio(a){openDoc({title:'Investigação de acidente — '+(a.num||''),html:docInvest(a),filename:'investigacao-acidente-'+slug(a.num||nCol(a.colabId)||'')+'.html',assunto:'Relatório de investigação de acidente '+(a.num||''),corpo:'Segue o relatório de investigação de acidente de trabalho '+(a.num||'')+'.'})}
+function invFishSvg(a){
+ const cur=t=>{const x=String(t||'').replace(/\s+/g,' ').trim();return x},
+  quebra=(t,n)=>{const w=cur(t).split(' '),l=[];let c='';w.forEach(x=>{if((c+' '+x).trim().length>n&&c){l.push(c);c=x}else c=(c+' '+x).trim()});if(c)l.push(c);return l.map(z=>z.length>n+6?z.slice(0,n+3)+'…':z)};
+ const m6=a.m6||{},grupos=[['mao','Mão de obra',1],['metodo','Método',1],['maquina','Máquina / equipamento',1],['material','Material / produto',0],['meio','Meio ambiente',0],['medicao','Medição / controle',0]];
+ const efeito=invTxt(a.pqProblema)?a.pqProblema:invTxt(a.lesao)?(a.tipo?a.tipo+': ':'')+a.lesao:invTxt(a.relato)?cur(a.relato).slice(0,90):(a.tipo||'Evento');
+ const xs=[250,440,620];let g='';
+ grupos.forEach(([k,rot,topo],gi)=>{
+  const x0=xs[gi%3],y0=220,yA=topo?60:380,xb=x0-70,cor='#2A62C9';
+  g+=`<line x1="${xb}" y1="${yA}" x2="${x0}" y2="${y0}" stroke="${cor}" stroke-width="2.5"/>`;
+  g+=`<rect x="${xb-70}" y="${topo?30:384}" width="140" height="26" rx="4" fill="${cor}"/><text x="${xb}" y="${topo?47:401}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">${esc(rot.length>22?rot.slice(0,21)+'…':rot)}</text>`;
+  const cs=String(m6[k]||'').split('\n').map(cur).filter(Boolean);let lin=0,cortou=false;
+  cs.forEach((c,ci)=>{
+   const ls=quebra(c,27);if(lin+ls.length>10){cortou=true;return}
+   const fr=(lin+0.5)/10,yy=topo?yA+30+lin*12.5+10:yA-30-lin*12.5-6;
+   const xx=topo?xb+(x0-xb)*((yy-yA)/(y0-yA)):xb+(x0-xb)*((yA-yy)/(yA-y0));
+   g+=`<line x1="${xx-8}" y1="${yy-3.5}" x2="${xx}" y2="${yy-3.5}" stroke="#555" stroke-width="1"/>`;
+   ls.forEach((t,ti)=>{g+=`<text x="${xx-12}" y="${yy+ti*12.5}" text-anchor="end" font-size="10" fill="#1f2937">${esc(t)}</text>`});
+   lin+=ls.length;
+  });
+  if(cortou)g+=`<text x="${xb+4}" y="${topo?yA+14+10:yA-4}" font-size="9" fill="#92400E">… há mais causas neste grupo (veja o detalhamento)</text>`;
+ });
+ const ef=quebra(efeito,17).slice(0,6);
+ const hy=220-ef.length*7-10,hh=ef.length*14+20;
+ g=`<line x1="20" y1="220" x2="660" y2="220" stroke="#374151" stroke-width="4"/><polygon points="660,214 676,220 660,226" fill="#374151"/>`+g+`<rect x="676" y="${hy}" width="140" height="${hh}" rx="6" fill="#D93A32"/>`+ef.map((t,i)=>`<text x="746" y="${hy+22+i*14}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">${esc(t)}</text>`).join('');
+ return `<svg viewBox="0 0 820 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama de espinha de peixe (Ishikawa)" style="width:100%;height:auto;max-height:520px;font-family:Arial,sans-serif">${g}</svg>`;
+}
 function docInvest(a){
  a=invNorm(clone(a));
  const c=G('colaboradores',a.colabId)||{},e=G('empresas',a.empresaId)||{},cat=G('cats',a.catId);
@@ -3404,29 +3431,33 @@ function docInvest(a){
  const pq=a.porques.filter(invTxt);
  const m6=INV_M6.map(([k,l])=>[l,a.m6[k]]);
  const docsOk=INV_DOCS.filter(([k])=>a.docs[k]&&(a.docs[k].ok||invTxt(a.docs[k].obs)));
+ let nn=0;const H=t=>`<h2>${++nn}. ${t}</h2>`;
+ const kvf=rows=>kv(rows.filter(x=>{const t=String(x[1]==null?'':x[1]).replace(/<[^>]*>/g,'').trim();return t&&t!=='—'&&t!=='Não vinculada'}));
  let h=dHead('Relatório de investigação de acidente',fd(a.data),e.logo);
  h+=`<h1 style="font-size:18pt">Relatório de Investigação de Acidente de Trabalho</h1><p class="small">NR-1, item 1.5.5.5 — análise de acidentes e doenças relacionadas ao trabalho · ${esc(a.num||'')}</p>`;
  h+=`<p class="small">Cores de segurança (NR-26): <span class="sc sc-g">verde</span> confirmado/funcionou · <span class="sc sc-y">amarelo</span> atenção/depoimento · <span class="sc sc-o">laranja</span> alerta/variação · <span class="sc sc-r">vermelho</span> falha/suposição/vencido · <span class="sc sc-b">azul</span> informação/habitual.</p>`;
- h+=`<h2>Resumo</h2>${kv([['Empresa',esc(e.razao||'—')],['Data e hora',fd(a.data)+(a.hora?' às '+esc(a.hora):'')],['Local',esc(a.local||'—')],['Colaborador',esc(c.nome||'—')],['Tipo de evento',esc(a.tipo||'—')],['Gravidade',`<span class="sc sc-${invScGrav(a.gravidade)||'b'}">${esc(a.gravidade||'—')}</span>`+(a.dias?' · '+esc(a.dias)+' dia(s) de afastamento':'')],['Lesão',esc(a.lesao||'—')],['Causas imediatas',nl(a.causasImed||'—')],['Causa raiz',nl(a.causaRaiz||a.pqRaiz||'—')],['Situação da investigação',esc(a.status||'Em andamento')]])}`;
- h+=`<h2>1. Identificação</h2>${kv([['Empresa',esc(e.razao||'—')+(e.cnpj?' — CNPJ '+esc(e.cnpj):'')],['Endereço',esc([e.endereco,e.cidade,e.uf].filter(Boolean).join(', ')||'—')],['Colaborador',esc(c.nome||'—')],['Função / setor',esc((c.funcao||'—')+(c.setor?' · '+c.setor:''))],['Admissão / tempo de empresa',c.admissao?fd(c.admissao)+(tempoEmp?' · '+tempoEmp+' na data do evento':''):'—'],['Agente causador',esc(a.agente||'—')],['CAT',cat?esc((cat.numCat?'Nº '+cat.numCat+' · ':'')+(cat.cat||'')):'Não vinculada']])}`;
- h+=`<h2>2. O trabalho e o acidente</h2><h3>O que o trabalhador estava fazendo</h3><p>${nl(a.atividade||'—')}</p><h3>Como o trabalho é normalmente feito</h3><p>${nl(a.normal||'—')}</p><h3>Relato do evento</h3><p>${nl(a.relato||'—')}</p>`;
+ h+=`<h2>Resumo</h2>${kvf([['Empresa',esc(e.razao||'—')],['Data e hora',fd(a.data)+(a.hora?' às '+esc(a.hora):'')],['Local',esc(a.local||'—')],['Colaborador',esc(c.nome||'—')],['Tipo de evento',esc(a.tipo||'—')],['Gravidade',`<span class="sc sc-${invScGrav(a.gravidade)||'b'}">${esc(a.gravidade||'—')}</span>`+(a.dias?' · '+esc(a.dias)+' dia(s) de afastamento':'')],['Lesão',esc(a.lesao||'—')],['Causas imediatas',nl(a.causasImed||'—')],['Causa raiz',nl(a.causaRaiz||a.pqRaiz||'—')],['Situação da investigação',esc(a.status||'Em andamento')]])}`;
+ h+=`${H('Identificação')}${kvf([['Empresa',esc(e.razao||'—')+(e.cnpj?' — CNPJ '+esc(e.cnpj):'')],['Endereço',esc([e.endereco,e.cidade,e.uf].filter(Boolean).join(', ')||'—')],['Colaborador',esc(c.nome||'—')],['Função / setor',esc((c.funcao||'—')+(c.setor?' · '+c.setor:''))],['Admissão / tempo de empresa',c.admissao?fd(c.admissao)+(tempoEmp?' · '+tempoEmp+' na data do evento':''):'—'],['Agente causador',esc(a.agente||'—')],['CAT',cat?esc((cat.numCat?'Nº '+cat.numCat+' · ':'')+(cat.cat||'')):'Não vinculada']])}`;
+ if(invTxt(a.atividade)||invTxt(a.normal)||invTxt(a.relato)||a.tempo.length)h+=H('O trabalho e o acidente');
+ [['O que o trabalhador estava fazendo',a.atividade],['Como o trabalho é normalmente feito',a.normal],['Relato do evento',a.relato]].forEach(([l,v])=>{if(invTxt(v))h+=`<h3>${l}</h3><p>${nl(v)}</p>`});
  if(a.tempo.length)h+=`<h3>Linha do tempo</h3><table><tr><th style="width:50pt">Hora</th><th>Fato</th><th style="width:80pt">Tipo de prova</th></tr>${a.tempo.map(t=>`<tr><td>${esc(t.hora||'—')}</td><td>${nl(t.fato)}</td><td>${tag(t.evid||'Direta')}</td></tr>`).join('')}</table>`;
- h+=`<h2>3. Evidências</h2>`;
+ if(a.fotos.length||docsOk.length)h+=H('Evidências');
  if(a.fotos.length)h+=`<h3>Fotografias</h3><div class="invf">${a.fotos.map((f,i)=>`<figure><img src="${f.src}" alt="Foto ${i+1}"><figcaption><b>Foto ${i+1}.</b> ${esc(f.leg||'')}</figcaption></figure>`).join('')}</div>`;
- else h+=`<p class="small">Nenhuma fotografia anexada.</p>`;
- h+=`<h3>Documentos</h3><table><tr><th>Documento</th><th style="width:70pt">Situação</th><th>Observação</th></tr>${INV_DOCS.map(([k,l])=>{const d=a.docs[k]||{};return `<tr><td>${esc(l)}</td><td class="sc-${d.ok?'g':'y'}">${d.ok?'Reunido':'Não reunido'}</td><td>${esc(d.obs||'')}</td></tr>`}).join('')}</table>`;
- if(a.depos.length)h+=`<h2>4. Depoimentos</h2><table><tr><th>Nome</th><th>Papel</th><th style="width:80pt">Tipo de prova</th><th>O que disse</th></tr>${a.depos.map(d=>`<tr><td>${esc(d.nome||'—')}</td><td>${esc(d.papel||'—')}</td><td>${tag(d.evid||'Testemunho')}</td><td>${nl(d.texto)}</td></tr>`).join('')}</table>`;
- h+=`<h2>5. Análise das causas</h2>`;
+ if(docsOk.length)h+=`<h3>Documentos</h3><table><tr><th>Documento</th><th style="width:70pt">Situação</th><th>Observação</th></tr>${docsOk.map(([k,l])=>{const d=a.docs[k]||{};return `<tr><td>${esc(l)}</td><td class="sc-${d.ok?'g':'y'}">${d.ok?'Reunido':'Não reunido'}</td><td>${esc(d.obs||'')}</td></tr>`}).join('')}</table>`;
+ if(a.depos.length)h+=`${H('Depoimentos')}<table><tr><th>Nome</th><th>Papel</th><th style="width:80pt">Tipo de prova</th><th>O que disse</th></tr>${a.depos.map(d=>`<tr><td>${esc(d.nome||'—')}</td><td>${esc(d.papel||'—')}</td><td>${tag(d.evid||'Testemunho')}</td><td>${nl(d.texto)}</td></tr>`).join('')}</table>`;
+ if(a.barreiras.length||temArv||pq.length||invTxt(a.pqProblema)||m6.some(x=>invTxt(x[1]))||a.fatores.length)h+=H('Análise das causas');
  if(a.barreiras.length)h+=`<h3>Análise de barreiras</h3><table><tr><th>Barreira ou proteção</th><th style="width:60pt">Existia?</th><th style="width:70pt">Funcionou?</th><th>Por quê</th></tr>${a.barreiras.map(b=>`<tr><td>${esc(b.b)}</td><td class="sc-${b.existia==='Não'?'r':'g'}">${b.existia==='Não'?'Não':'Sim'}</td><td class="sc-${b.funcionou==='Sim'?'g':b.funcionou==='NA'?'b':'r'}">${b.funcionou==='Sim'?'Sim':b.funcionou==='NA'?'Não se aplica':'Falhou'}</td><td>${esc(b.obs||'')}</td></tr>`).join('')}</table>`;
  if(temArv)h+=`<h3>Árvore de causas</h3><p class="small">Lê-se do evento final (no alto) para as causas: cada nível responde "o que foi necessário para isto acontecer?". Laranja: variação (algo fora do habitual). Azul: situação habitual. Contorno vermelho grosso: causa raiz.</p><ul class="arv">${arv(a.arvore)}</ul>`;
  if(pq.length||invTxt(a.pqProblema))h+=`<h3>Cinco porquês</h3>${invTxt(a.pqProblema)?`<p><b>Problema:</b> ${esc(a.pqProblema)}</p>`:''}<ol>${pq.map(p=>`<li>${esc(p)}</li>`).join('')}</ol>${invTxt(a.pqRaiz)?`<p><b>Causa raiz encontrada:</b> ${esc(a.pqRaiz)}</p>`:''}`;
- if(m6.some(x=>invTxt(x[1])))h+=`<h3>Diagrama de Ishikawa (6M)</h3><table>${[0,3].map(i=>`<tr>${m6.slice(i,i+3).map(x=>`<th>${esc(x[0])}</th>`).join('')}</tr><tr>${m6.slice(i,i+3).map(x=>`<td>${lista(x[1])}</td>`).join('')}</tr>`).join('')}</table>`;
+ if(m6.some(x=>invTxt(x[1])))h+=`<h3>Diagrama de causa e efeito (espinha de peixe — Ishikawa, 6M)</h3><div class="fish">${invFishSvg(a)}</div>`;
  if(a.fatores.length)h+=`<h3>Fatores que contribuíram</h3><ul>${a.fatores.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`;
- h+=`<h2>6. Conclusão</h2><h3>Causas imediatas</h3><p>${nl(a.causasImed||'—')}</p><h3>Causas básicas / causa raiz</h3><p>${nl(a.causaRaiz||'—')}</p><h3>Conclusão</h3><p>${nl(a.conclusao||'—')}</p>`;
+ const cc=[['Causas imediatas',a.causasImed],['Causas básicas / causa raiz',a.causaRaiz],['Conclusão',a.conclusao]].filter(x=>invTxt(x[1]));
+ if(cc.length||invTxt(a.recomend)||invTxt(a.verificar))h+=H('Conclusão');
+ h+=cc.map(([l,v])=>`<h3>${l}</h3><p>${nl(v)}</p>`).join('');
  if(invTxt(a.recomend))h+=`<h3>Recomendações</h3><p>${nl(a.recomend)}</p>`;
  if(invTxt(a.verificar))h+=`<h3>Pontos a verificar</h3>${lista(a.verificar)}`;
- h+=`<h3>Inventário de riscos do PGR</h3><p>${esc(a.pgr||'—')}${invTxt(a.pgrObs)?' — '+esc(a.pgrObs):''}</p>`;
- if(a.plano.length)h+=`<h2>7. Plano de ação</h2><table><tr><th>Ação</th><th style="width:70pt">Tipo</th><th>Responsável</th><th style="width:55pt">Prazo</th></tr>${a.plano.map(p=>`<tr><td>${nl(p.acao)}</td><td>${esc(p.tipo||'')}</td><td>${esc(p.resp||'—')}</td><td${invScPrazo(p)?` class="sc-${invScPrazo(p)}"`:''}>${p.prazo?fd(p.prazo):'—'}</td></tr>`).join('')}</table>`;
+ if((a.pgr&&a.pgr!==INV_PGR[0])||invTxt(a.pgrObs))h+=`<h3>Inventário de riscos do PGR</h3><p>${esc(a.pgr||'—')}${invTxt(a.pgrObs)?' — '+esc(a.pgrObs):''}</p>`;
+ if(a.plano.length)h+=`${H('Plano de ação')}<table><tr><th>Ação</th><th style="width:70pt">Tipo</th><th>Responsável</th><th style="width:55pt">Prazo</th></tr>${a.plano.map(p=>`<tr><td>${nl(p.acao)}</td><td>${esc(p.tipo||'')}</td><td>${esc(p.resp||'—')}</td><td${invScPrazo(p)?` class="sc-${invScPrazo(p)}"`:''}>${p.prazo?fd(p.prazo):'—'}</td></tr>`).join('')}</table>`;
  h+=`<div class="note">Este relatório registra fatos e condições para prevenir novos eventos; não tem a finalidade de atribuir culpa a pessoas. As informações estão classificadas como prova direta, depoimento ou suposição. Contém dados pessoais e de saúde: acesso restrito e guarda conforme a política da empresa e a LGPD.${a.iaGerada?' Partes da análise (árvore de causas, porquês e Ishikawa) começaram como rascunho gerado por inteligência artificial e foram revisadas pelo investigador; a responsabilidade pelo conteúdo é do investigador e do responsável técnico.':''}</div>`;
  h+=`<div class="sig"><div>${esc(a.invNome||'Investigador')}<span>Investigador${a.invReg?' · '+esc(a.invReg):''}</span></div><div>${esc(a.tecNome||'Responsável técnico')}<span>Responsável técnico${a.tecReg?' · '+esc(a.tecReg):''}</span></div><div>${esc(a.cipaNome||'Representante da CIPA')}<span>CIPA</span></div><div>${esc(a.empNome||'Representante da empresa')}<span>Empresa · data ____/____/______</span></div></div>`;
  return h;
