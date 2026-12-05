@@ -3212,11 +3212,11 @@ const invLc=t=>{t=String(t||'').trim();return t&&!/^[A-ZÁÉÍÓÚ]{2,}/.test(t)
 function invCausasExtrai(txt){
  const t=String(txt||'').replace(/\s+/g,' ').trim();if(!t)return {causas:[],mecanismo:''};
  const out=[];let mec='';
- const add=(f,tipo)=>{f=f.replace(/^(?:(?:porque|pois|que|e|ent[aã]o|quando|j[aá]|ao|mas)\s+)+/i,'').replace(/^[,;\s]+|[,;.\s]+$/g,'').trim();if(f.length<6||f.length>110)return;const k=norm(f);if(out.some(o=>{const q=norm(o.f);return q===k||q.includes(k)||k.includes(q)}))return;out.push({f,tipo,k:invClasse(f)})};
+ const add=(f,tipo)=>{f=f.replace(/^(?:(?:porque|pois|que|e|ent[aã]o|quando|j[aá]|ao|mas)\s+)+/i,'').replace(/^[,;\s]+|[,;.\s]+$/g,'').trim();f=f.replace(/\bestarem\b/gi,'estavam').replace(/\bficarem\b/gi,'ficavam').replace(/\bestar\b/gi,'estava');if(tipo==='causa'&&f&&!/\b(estav|estiv|hav|houve|foi|era|eram|ficou|ficav|n[aã]o|sem|falta|aus[eê]ncia|colad|molhad|bloquei|impedi|reduz|limit|cobr|escond|obstru)\w*/i.test(norm(f)))f=f+' contribuiu para o evento';if(f.length<6||f.length>110)return;const k=norm(f);if(out.some(o=>{const q=norm(o.f);return q===k||q.includes(k)||k.includes(q)}))return;out.push({f,tipo,k:invClasse(f)})};
  t.split(/(?<=[.!?])\s+/).forEach(sn=>{
-  let m;const re=/\b(?:porque|pois|devido (?:a|à|ao|aos|às)|em raz[aã]o (?:de|do|da)|por causa (?:de|do|da)|uma vez que|j[aá] que)\s+([^.;]{6,140})/gi;
+  let m;const re=/\b(?:porque|pois|devido(?=\s+(?:a|as|o|os)\s)|devido\s+(?:à|ao|aos|às)|em raz[aã]o (?:de|do|da)|por causa (?:de|do|da)|uma vez que|j[aá] que)\s+([^.;]{6,140})/gi;
   while((m=re.exec(sn))){if(!mec){const pre=sn.slice(0,m.index).replace(/[,\s]+$/,'');if(pre.length>8)mec=pre.replace(/^(?:[A-ZÁÉÍÓÚa-zà-ú]+\.\s+)?/,'')}
-   const c=m[1].split(/\s+e\s+(?=[a-zà-ú]+(?:ou|eu|iu|ram|aram)\b)/i)[0].split(/,\s*(?:mas|e então)\b/i)[0];add(c,'causa')}
+   const am=/devido\s+(à|ao|aos|às)\s/i.exec(m[0]),art=am?{'à':'a ','ao':'o ','aos':'os ','às':'as '}[am[1].toLowerCase()]:'';const c=art+m[1].split(/[,;]/)[0].split(/\s+e\s+(?=[a-zà-ú]+(?:ou|eu|iu|ram|aram)\b)/i)[0].split(/,\s*(?:mas|e então)\b/i)[0];add(c,'causa')}
   const rf=/\b((?:n[aã]o (?:havia|existia|tinha|possu[ií]a)|sem|falta de|aus[eê]ncia de|n[aã]o estava (?:usando|utilizando|com)|estava sem)\s+[^.,;]{3,70}?)(?=[.,;]| e (?:ele|ela|o|a|os|as)\b|$)/gi;
   while((m=rf.exec(sn)))add(m[1],'ausente');
   const rd=/\b((?:[\wÀ-ú-]+\s+){1,3}?(?:estava|estavam|encontrava-se)\s+(?:molhad[oa]s?|escorregadi[oa]s?|quebrad[oa]s?|desgastad[oa]s?|danificad[oa]s?|defeituos[oa]s?|levantad[oa]s?|desativad[oa]s?|obstru[ií]d[oa]s?|sujo|suja|sem manuten[cç][aã]o)(?:(?!\s+e\s)[^.,;]){0,30})/gi;
@@ -3258,11 +3258,13 @@ function invCausasLocal(){
  if(INV.porques.every(x=>!invTxt(x))){
   const prim=sec=>ord.find(c=>camada(c)===sec);
   let m1='';
-  {const sn=String(INV.relato||'').replace(/\s+/g,' ').trim().split(/(?<=[.!?])\s+/)[0]||'';if(sn.length>=10&&sn.length<=120)m1=sn.replace(/[.\s]+$/,'')}
-  const elos=[m1?{f:m1}:null,mecanismo&&norm(mecanismo)!==norm(m1)?{f:mecanismo}:null,prim(0)&&{f:prim(0).f},prim(1)&&{f:prim(1).f},prim(2)&&{f:prim(2).f}].filter(Boolean);
+  {let sn=String(INV.relato||'').replace(/\s+/g,' ').trim().split(/(?<=[.!?])\s+/)[0]||'';sn=sn.split(/\s+(?:devido|por causa|em raz[aã]o|porque|pois)\b/i)[0].replace(/[,;.\s]+$/,'');if(sn.length>120)sn=sn.slice(0,120).replace(/\s+\S*$/,'');if(sn.length>=10)m1=sn}
+  const elos=[m1?{f:m1}:null,mecanismo&&norm(mecanismo)!==norm(m1)?{f:mecanismo}:null,...ord.filter(c=>camada(c)===0).slice(0,2).map(c=>({f:c.f})),prim(1)&&{f:prim(1).f},prim(2)&&{f:prim(2).f}].filter(Boolean);
   const vistos=new Set(),lis=[];
   elos.forEach(x=>{const k=norm(x.f);if(vistos.has(k))return;vistos.add(k);lis.push('Porque '+invLc(x.f.replace(/^(?:porque\s+)/i,'')))});
-  if(lis.length){INV.porques=[...lis,'','','','',''].slice(0,5);if(!invTxt(INV.pqProblema))INV.pqProblema=invTxt(INV.lesao)?'Ocorreu '+invLc(INV.lesao):(INV.tipo||'Ocorreu o evento');fe.push('5 porquês ('+lis.length+' de 5; complete o que faltar)')}
+  const GEN=['Porque faltava uma barreira que impedisse o evento mesmo com essa condição (a confirmar)','Porque o procedimento ou a ordem de serviço da atividade não definia como evitar essa situação (a confirmar)','Porque o risco não estava previsto nem controlado no PGR e na supervisão da atividade (a confirmar)'];
+  if(lis.length&&lis.length<5)GEN.slice(-(5-lis.length)).forEach(g=>lis.push(g));
+  if(lis.length){INV.porques=[...lis,'','','','',''].slice(0,5);if(!invTxt(INV.pqProblema))INV.pqProblema=invTxt(INV.lesao)?'Ocorreu '+invLc(INV.lesao):/danos? material|dano material|avaria/i.test(norm(INV.relato||'')+' ')||/dano/.test(norm(INV.relato||''))?'Ocorreram danos materiais':(INV.tipo||'Ocorreu o evento');fe.push('5 porquês (os marcados "a confirmar" são hipóteses: confirme ou troque)')}
  }
  // fatores que contribuíram
  const add=pre=>{const f=INV_FATORES.find(x=>x.startsWith(pre));if(f&&!INV.fatores.includes(f)){INV.fatores.push(f);return 1}return 0};let nf=0;
