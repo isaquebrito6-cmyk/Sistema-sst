@@ -40,12 +40,25 @@ Responda APENAS com um objeto JSON válido, sem texto antes ou depois, com este 
 "m6":{"metodo":"uma causa por linha","maquina":"","material":"","mao":"","meio":"","medicao":""},
 "fatores":["somente itens desta lista, copiados exatamente"],"causasImed":"","causaRaiz":"","verificar":["o que ainda precisa ser confirmado ou coletado"]}
 Árvore de causas: parta do evento final e, para cada fato, pergunte "o que foi necessário para isto acontecer?". Cada nó filho é um antecedente. Use nat "var" para variação (algo fora do habitual naquele dia) e "hab" para situação habitual (já fazia parte do trabalho). Marque raiz:true nos nós em que a investigação chega a uma causa organizacional. Use no máximo 4 níveis e 12 nós. Fatores permitidos: ${JSON.stringify(FATORES)}.`;
+const SISTEMA_EXTRAI=`Você lê o texto de um relato de acidente ou evento de trabalho (laudo, e-mail, mensagem) e organiza as informações em campos. Use SOMENTE o que está no texto: não invente fatos, nomes, datas, horas nem números; deixe "" (ou [] ) o que não aparecer. Não faça análise de causas. Escreva em português do Brasil, preservando o sentido do texto original.
+Responda APENAS com um objeto JSON válido, sem texto antes ou depois, neste formato:
+{"data":"AAAA-MM-DD","hora":"HH:MM","local":"","nome":"nome do acidentado","funcao":"","tipo":"Acidente típico|Acidente de trajeto|Doença relacionada ao trabalho|Quase acidente / evento perigoso (sem lesão)","gravidade":"Sem lesão|Leve (sem afastamento)|Com afastamento|Grave|Fatal","lesao":"parte do corpo e natureza","agente":"máquina, ferramenta, substância ou superfície","dias":"","atividade":"o que o trabalhador fazia","normal":"como o trabalho é normalmente feito, se informado","relato":"resumo fiel do que aconteceu, em ordem","tempo":[{"hora":"HH:MM","fato":""}],"depos":[{"nome":"","papel":"","texto":""}],"conclusao":"","causasImed":"","causaRaiz":""}
+Use "tipo" e "gravidade" apenas com exatamente um dos valores listados, ou "" se o texto não permitir saber.`;
 export async function onRequestPost({request,env}){
  if(!env.ANTHROPIC_API_KEY)return json({erro:'nao_configurado',msg:'O recurso de IA ainda não foi ativado (falta a chave ANTHROPIC_API_KEY no Cloudflare).'},503);
  const auth=request.headers.get('authorization')||'';
  const user=await verificaToken(auth.replace(/^Bearer\s+/i,'')).catch(()=>null);
  if(!user)return json({erro:'nao_autorizado',msg:'Faça login novamente.'},401);
  let d;try{d=await request.json()}catch(e){return json({erro:'invalido',msg:'Pedido inválido.'},400)}
+ if(d&&d.modo==='extrair'){
+  const tx=t(d.texto,MAX_TXT);
+  if(tx.replace(/\s/g,'').length<30)return json({erro:'curto',msg:'Cole o texto do relato antes.'},400);
+  let r2;try{r2=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':env.ANTHROPIC_API_KEY,'anthropic-version':'2023-06-01'},body:JSON.stringify({model:MODELO,max_tokens:4000,system:SISTEMA_EXTRAI,messages:[{role:'user',content:'Texto do relato:\n\n'+tx}]})})}catch(e){return json({erro:'rede',msg:'Não consegui falar com o serviço de IA. Tente de novo.'},502)}
+  if(!r2.ok)return json({erro:'ia',msg:'O serviço de IA recusou o pedido ('+r2.status+'). Verifique a chave e o saldo da conta.'},502);
+  const j2=await r2.json(),o2=(j2.content||[]).filter(x=>x.type==='text').map(x=>x.text).join('');
+  let dados;try{dados=JSON.parse(o2.slice(o2.indexOf('{'),o2.lastIndexOf('}')+1))}catch(e){return json({erro:'formato',msg:'A IA devolveu uma resposta fora do formato. Tente de novo.'},502)}
+  return json({ok:true,dados});
+ }
  const texto=monta(d||{});
  if(texto.replace(/\s/g,'').length<60)return json({erro:'curto',msg:'Escreva o relato do acidente antes de pedir a sugestão.'},400);
  let r;
