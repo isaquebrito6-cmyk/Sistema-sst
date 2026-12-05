@@ -3103,6 +3103,18 @@ const invSec=(n,t,corpo,aberto)=>`<details class="inv-sec" ${aberto?'open':''}><
 /* ---- importar relato colado: lê um texto livre (laudo, e-mail, WhatsApp) e preenche os campos vazios ---- */
 const INV_MESES={janeiro:1,fevereiro:2,marco:3,abril:4,maio:5,junho:6,julho:7,agosto:8,setembro:9,outubro:10,novembro:11,dezembro:12};
 const INV_ROT=[['data',/^(data( do (acidente|evento|ocorrencia|fato))?|dia)$/],['hora',/^(hora|horario)( do (acidente|evento|ocorrencia|fato))?$/],['local',/^(local|setor|local (do acidente|do evento|da ocorrencia))$/],['funcao',/^(funcao|cargo|ocupacao)$/],['nome',/^(colaborador|acidentado|funcionario|trabalhador|vitima|nome|empregado)$/],['lesao',/^(lesao|parte do corpo|lesao sofrida|natureza da lesao)$/],['agente',/^(agente causador|agente|equipamento|maquina)$/],['tipo',/^(tipo|tipo de evento|tipo de acidente)$/],['gravidade',/^(gravidade|severidade)$/],['dias',/^(dias de afastamento|afastamento|dias afastado)$/],['atividade',/^(atividade|atividade no momento|o que fazia|tarefa)$/],['normal',/^(como o trabalho e feito|procedimento normal|modo normal de trabalho)$/],['relato',/^(relato|descricao|descricao do evento|descricao do acidente|fatos|historico|ocorrido|o que aconteceu)$/],['conclusao',/^(conclusao)$/],['causasImed',/^(causas imediatas|causa imediata)$/],['causaRaiz',/^(causa raiz|causas basicas|causa basica)$/]];
+const INV_CARGOS='ajudante|auxiliar|operador|operadora|motorista|soldador|soldadora|eletricista|mecânico|mecanico|pedreiro|servente|encarregado|encarregada|vigilante|vendedor|vendedora|cozinheiro|cozinheira|colaborador|colaboradora|funcionário|funcionaria|funcionária|funcionario|trabalhador|trabalhadora|técnico|tecnico|operário|operario|conferente|estoquista|empilhadorista|montador|montadora|pintor|pintora|carpinteiro|almoxarife|zelador|zeladora|lavador|lavadora';
+const INV_NOME='[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-zà-ú]+(?:\\s+(?:de|da|do|dos|das)\\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-zà-ú]+|\\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-zà-ú]+){0,3}';
+const INV_AGENTES=['carrinho de mão','carrinho','empilhadeira','paleteira','transpalete','serra circular','serra','esmerilhadeira','lixadeira','furadeira','prensa','torno','fresadora','guilhotina','escada','andaime','talha','ponte rolante','guindaste','caminhão','caminhao','martelo','faca','estilete','chave de fenda','solda','maçarico','compressor','betoneira','correia transportadora','esteira'];
+function invHeur(t,out){
+ const sent=t.replace(/\s+/g,' ');
+ if(!out.nome){const m=sent.match(new RegExp('\\b(?:o|a)\\s+('+INV_CARGOS+')\\s+('+INV_NOME+')'));if(m){out.nome=m[2].trim();if(!out.funcao)out.funcao=m[1][0].toUpperCase()+m[1].slice(1)}}
+ if(!out.local){const m=sent.match(/\b(?:no|na|em|num|numa)\s+((?:pátio|patio|setor|doca|galpão|galpao|almoxarifado|linha|área|area|oficina|cozinha|refeitório|refeitorio|corredor|rampa|escada|depósito|deposito|obra|canteiro|banheiro|vestiário|vestiario|estacionamento|expedição|expedicao|recebimento|produção|producao)(?:\s+(?:de|da|do|dos|das)\s+[A-Za-zÀ-ú0-9]+(?:\s+(?!com\b|e\b|onde\b|quando\b|ao\b|na\b|no\b|em\b|que\b|para\b)[A-Za-zÀ-ú0-9]+)?|\s+\d+)?)/i);if(m)out.local=m[1].trim()}
+ if(!out.agente){const n=norm(sent);const a=INV_AGENTES.find(x=>n.includes(norm(x)));if(a)out.agente=a}
+ if(!out.atividade){const m=sent.match(/\b(?:estava|estavam|executava|realizava|fazia)\s+((?:[a-zà-ú]+(?:ndo|ndo-se)\b)[^.;]{6,150})/i);if(m)out.atividade=m[1].replace(/\s+(?:quando|ao que|e então).*$/i,'').trim()}
+ const ds=sent.match(new RegExp('[^.!?]*\\b(?:[Aa]|[Oo])\\s+(colega|testemunha|supervisor|supervisora|encarregado|encarregada|gerente|operador|operadora|vigilante)\\s+('+INV_NOME+')\\s+(?:viu|ouviu|presenciou|relatou|disse|afirmou|informou|percebeu|socorreu|acionou)\\b[^.!?]*[.!?]?','g'))||[];
+ ds.forEach(fr=>{const m=fr.match(new RegExp('\\b(?:[Aa]|[Oo])\\s+(colega|testemunha|supervisor|supervisora|encarregado|encarregada|gerente|operador|operadora|vigilante)\\s+('+INV_NOME+')\\s+(viu|ouviu|presenciou|relatou|disse|afirmou|informou|percebeu|socorreu|acionou)'));if(m&&!out.depos.some(d=>norm(d.nome)===norm(m[2])))out.depos.push({nome:m[2].trim(),papel:m[1],evid:'Testemunho',texto:fr.trim()})});
+}
 function invExtrai(txt){
  const out={tempo:[],depos:[]},t=String(txt||'').replace(/\r/g,'').trim();if(!t)return out;
  const linhas=t.split('\n'),resto=[];let atual=null,dep=null;
@@ -3125,7 +3137,7 @@ function invExtrai(txt){
  if(!out.data){let m=t.match(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4}|\d{2})\b/);
   if(m){let a=+m[3];if(a<100)a+=2000;out.data=a+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0')}
   else{m=n.match(/\b(\d{1,2}) de (janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)(?: de (\d{4}))?/);if(m)out.data=(m[3]||today().slice(0,4))+'-'+String(INV_MESES[m[2]]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0')}}
- else{const m=out.data.match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4}|\d{2})/);if(m){let a=+m[3];if(a<100)a+=2000;out.data=a+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0')}else if(!/^\d{4}-\d{2}-\d{2}$/.test(out.data))delete out.data}
+ else{const m=out.data.match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4}|\d{2})/),mx=norm(out.data).match(/(\d{1,2}) de (janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)(?: de (\d{4}))?/);if(m){let a=+m[3];if(a<100)a+=2000;out.data=a+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0')}else if(mx)out.data=(mx[3]||today().slice(0,4))+'-'+String(INV_MESES[mx[2]]).padStart(2,'0')+'-'+String(mx[1]).padStart(2,'0');else if(!/^\d{4}-\d{2}-\d{2}$/.test(out.data))delete out.data}
  if(out.hora){const m=out.hora.match(/(\d{1,2})\s*(?::|h)\s*(\d{2})?/);out.hora=m&&+m[1]<24?String(m[1]).padStart(2,'0')+':'+(m[2]||'00'):''}
  if(!out.hora){const m=t.match(/\b(?:as|às|por volta das)\s*(\d{1,2})\s*(?::|h)\s*(\d{2})?/i)||t.match(/\b(\d{1,2}):(\d{2})\b/);if(m&&+m[1]<24)out.hora=String(m[1]).padStart(2,'0')+':'+(m[2]||'00')}
  const tip=norm(out.tipo||'')+' '+n;
@@ -3141,7 +3153,8 @@ function invExtrai(txt){
  else if(/sem lesao|nenhuma lesao/.test(gt))out.gravidade=INV_GRAV[0];else delete out.gravidade;
  if(out.dias){const m=String(out.dias).match(/\d+/);out.dias=m?m[0]:''}
  if(!out.dias){const m=n.match(/(\d{1,3})\s*dias?\s*(?:de\s*)?(?:afastamento|afastad[oa])|afastad[oa]\s*por\s*(\d{1,3})\s*dias?/);if(m)out.dias=m[1]||m[2]}
- if(!out.lesao){const m=t.match(/\b(corte|laceração|laceracao|fratura|queimadura|amputação|amputacao|torção|torcao|contusão|contusao|escoriação|escoriacao|esmagamento|perfuração|perfuracao|entorse|luxação|luxacao)\b[^.\n;]{0,70}/i);if(m)out.lesao=m[0].trim()}
+ if(!out.lesao){const m=t.match(/\b(corte|laceração|laceracao|fratura|queimadura|amputação|amputacao|torção|torcao|contusão|contusao|escoriação|escoriacao|esmagamento|perfuração|perfuracao|entorse|luxação|luxacao)\b[^.\n;]{0,70}/i);if(m)out.lesao=m[0].split(/\s+(?:e foi|e então|e entao|que |quando |ao |porque )/i)[0].replace(/[,;\s]+$/,'').trim()}
+ invHeur(t,out);
  if(!out.relato&&resto.length)out.relato=resto.join('\n').trim();
  if(!out.relato&&!out.tempo.length&&!out.depos.length)out.relato=t;
  if(!out.relato&&(out.tempo.length||out.depos.length)&&resto.length)out.relato=resto.join('\n').trim();
