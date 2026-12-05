@@ -3106,7 +3106,7 @@ const invBarreiras=()=>INV.barreiras.map((b,i)=>`<div class="inv-li" data-sc="${
 const invPorques=()=>INV.porques.map((p,i)=>`<div class="inv-li"><b style="min-width:70px">Por quê? ${i+1}</b><input type="text" data-pq="${i}" value="${esc(p)}" style="flex:1;min-width:200px" placeholder="${i?'Por que isso aconteceu?':'Por que o acidente aconteceu?'}"></div>`).join('')+`<div class="row" style="gap:8px"><button type="button" class="btn s g" data-iv="pqAdd">${ic('plus')}Mais um porquê</button>${INV.porques.length>1?`<button type="button" class="btn s g d" data-iv="pqDel">Tirar o último</button>`:''}</div>`;
 const invPlano=()=>INV.plano.map((p,i)=>`<div class="inv-card" data-sc="${invScLi('plano',p)}"><div class="fg">${ivW('Ação',`<textarea rows="2" data-il="plano" data-ii="${i}" data-if="acao" placeholder="O que será feito">${esc(p.acao)}</textarea>`,6)+ivW('Tipo',`<select data-il="plano" data-ii="${i}" data-if="tipo">${opts(['Imediata (contenção)','Corretiva','Preventiva'],p.tipo||'Corretiva')}</select>`,2)+ivW('Responsável',`<input type="text" data-il="plano" data-ii="${i}" data-if="resp" value="${esc(p.resp)}">`,2)+ivW('Prazo',`<input type="date" data-il="plano" data-ii="${i}" data-if="prazo" value="${esc(p.prazo)}">`,2)}</div><div class="row" style="justify-content:space-between;margin-top:6px;align-items:center">${p.acaoId?'<span class="chip low">Já está no Plano de ação</span>':'<span></span>'}${invDel('plano',i)}</div></div>`).join('')+invAdd('plano','Adicionar ação');
 const INV_RE={ident:invIdent,tempo:invTempo,fotos:invFotos,depos:invDepos,barreiras:invBarreiras,arvore:invArvore,porques:invPorques,plano:invPlano};
-function invRe(n){const el=document.getElementById('iv_'+n);if(el&&INV_RE[n])el.innerHTML=INV_RE[n]()}
+function invRe(n){const el=document.getElementById('iv_'+n);if(el&&INV_RE[n])el.innerHTML=INV_RE[n]();if(n==='arvore')invArvRef()}
 const invSec=(n,t,corpo,aberto)=>`<details class="inv-sec" ${aberto?'open':''}><summary><span class="n">${n}</span>${t}</summary><div class="inv-b">${corpo}</div></details>`;
 /* ---- importar relato colado: lê um texto livre (laudo, e-mail, WhatsApp) e preenche os campos vazios ---- */
 const INV_MESES={janeiro:1,fevereiro:2,marco:3,abril:4,maio:5,junho:6,julho:7,agosto:8,setembro:9,outubro:10,novembro:11,dezembro:12};
@@ -3302,7 +3302,7 @@ function invCorpo(){
   `<div class="inv-ia" style="margin-bottom:8px"><button type="button" class="btn s" data-iv="causasLocal">${ic('check')}Montar rascunho a partir do relato (sem IA)</button><span class="sm muted">Procura no relato frases como "porque…", "sem…", "não havia…" e preenche, só onde estiver vazio, barreiras, árvore, 5 porquês, Ishikawa e fatores. Não usa internet nem custa nada; é só um ponto de partida.</span></div>`+
   `<div class="inv-ia"><button type="button" class="btn s p" data-iv="ia" id="ivIa">${ic('search')}Sugerir análise com IA</button><span class="sm muted">Lê o relato, a linha do tempo e os depoimentos e preenche, <b>só onde estiver vazio</b>, um rascunho da árvore de causas, dos 5 porquês e do Ishikawa. Revise tudo: a sugestão pode errar. O texto do relato é enviado a um serviço de IA.</span></div><p class="inv-help">Não precisa usar todos os métodos. Use os que ajudam neste caso: a árvore de causas serve para acidentes com várias causas; os 5 Porquês, quando a sequência é simples.</p>
   <h4 class="inv-h">A. Barreiras (o que deveria ter impedido o acidente)</h4><div id="iv_barreiras">${invBarreiras()}</div>
-  <h4 class="inv-h">B. Árvore de causas</h4><p class="inv-help">Comece pelo evento final (a lesão ou o dano). Para cada fato, pergunte: <b>o que foi necessário para isto acontecer?</b> Cada resposta vira um antecedente. Marque "Variação" quando era algo fora do habitual (ex.: a peça emperrou) e "Situação habitual" quando já fazia parte do trabalho (ex.: não havia proteção). Marque "Causa raiz" onde a investigação chega à origem.</p><div id="iv_arvore">${invArvore()}</div>
+  <h4 class="inv-h">B. Árvore de causas</h4><p class="inv-help">Comece pelo evento final (a lesão ou o dano). Para cada fato, pergunte: <b>o que foi necessário para isto acontecer?</b> Cada resposta vira um antecedente. Marque "Variação" quando era algo fora do habitual (ex.: a peça emperrou) e "Situação habitual" quando já fazia parte do trabalho (ex.: não havia proteção). Marque "Causa raiz" onde a investigação chega à origem.</p><div id="ivArvSvg" class="inv-fish">${invArvSvg(INV)}</div><div id="iv_arvore">${invArvore()}</div>
   <h4 class="inv-h">C. Cinco porquês</h4><div class="fg">${ivW('Problema',ivI('pqProblema',INV.pqProblema,'placeholder="Ex.: o trabalhador teve o dedo cortado"'),6)}</div><div id="iv_porques" style="margin-top:8px">${invPorques()}</div><div class="fg" style="margin-top:8px">${ivW('Causa raiz encontrada',ivI('pqRaiz',INV.pqRaiz),6)}</div>
   <h4 class="inv-h">D. Diagrama de Ishikawa (6M)</h4><p class="inv-help">Uma causa por linha, em cada grupo.</p><div id="ivFish" class="inv-fish">${invFishSvg(INV)}</div><div class="fg">${INV_M6.map(([k,l])=>ivW(l,`<textarea rows="3" data-m6="${k}">${esc(INV.m6[k]||'')}</textarea>`,3)).join('')}</div>
   <h4 class="inv-h">E. Fatores que contribuíram</h4><div class="inv-fat">${INV_FATORES.map(f=>`<label class="chk"><input type="checkbox" data-fat="${esc(f)}" ${INV.fatores.includes(f)?'checked':''}><span>${esc(f)}</span></label>`).join('')}</div>`,false)+
@@ -3349,7 +3349,7 @@ function invEdita(e){
   else if(k==='catId'&&v){invDoCat(v);invRe('ident')}
  }else if(t.dataset.il){const it=INV[t.dataset.il][+t.dataset.ii];if(it){it[t.dataset.if]=v;if(fim){const w=t.closest('[data-sc]');if(w)w.dataset.sc=invScLi(t.dataset.il,it)}}}
  else if(t.dataset.tn){const n=invNo(t.dataset.tn);if(!n)return;
-  if(t.dataset.tf==='txt')n.txt=v;
+  if(t.dataset.tf==='txt'){n.txt=v;invArvRef()}
   else if(fim){if(t.dataset.tf==='nat')n.nat=v;else n.raiz=v;invRe('arvore')}}
  else if(t.dataset.m6){INV.m6[t.dataset.m6]=v;const f=document.getElementById('ivFish');if(f)f.innerHTML=invFishSvg(INV)}
  else if(t.dataset.pq!==undefined)INV.porques[+t.dataset.pq]=v;
@@ -3477,6 +3477,31 @@ VIEWS.invest=()=>{
 };
 /* ---- relatório ---- */
 function invRelatorio(a){openDoc({title:'Investigação de acidente — '+(a.num||''),html:docInvest(a),filename:'investigacao-acidente-'+slug(a.num||nCol(a.colabId)||'')+'.html',assunto:'Relatório de investigação de acidente '+(a.num||''),corpo:'Segue o relatório de investigação de acidente de trabalho '+(a.num||'')+'.'})}
+function invArvSvg(a){
+ const cur=t=>String(t||'').replace(/\s+/g,' ').trim(),W=190,GX=48,GY=12,LH=13;
+ const quebra=(t,n)=>{const w=cur(t).split(' '),l=[];let c='';w.forEach(x=>{if((c+' '+x).trim().length>n&&c){l.push(c);c=x}else c=(c+' '+x).trim()});if(c)l.push(c);return l};
+ const prep=(n,d)=>{let ls=quebra(n.txt||'(sem texto)',27);if(ls.length>8){ls=ls.slice(0,8);ls[7]=ls[7].slice(0,24)+'…'}
+  const tag=n.raiz?1:0;const h=Math.max(30,ls.length*LH+14+(tag?14:0));
+  const f=(n.filhos||[]).map(c=>prep(c,d+1));const sub=f.length?f.reduce((s,c)=>s+c.sub,0)+GY*(f.length-1):0;
+  return {n,d,ls,h,f,sub:Math.max(h,sub),tag}};
+ const raiz=a.arvore;if(!raiz||(!cur(raiz.txt)&&!(raiz.filhos||[]).length))return '<p class="small" style="margin:6px 0">Preencha a árvore de causas para ver o diagrama.</p>';
+ const T=prep(raiz,0);let md=0,out='';
+ const lay=(t,y0)=>{t.y=y0+t.sub/2;t.x=t.d*(W+GX);md=Math.max(md,t.d);let y=y0+(t.sub-(t.f.length?t.f.reduce((s,c)=>s+c.sub,0)+GY*(t.f.length-1):0))/2;t.f.forEach(c=>{lay(c,y);y+=c.sub+GY})};
+ lay(T,0);
+ const desenha=t=>{
+  const x=t.x,y=t.y-t.h/2,r=t.d===0,hab=t.n.nat==='hab';
+  const fill=r?'#D93A32':hab?'#E1EAFA':'#FDE9D2',stroke=r?'#9F1E18':hab?'#2A62C9':'#F28C28',txt=r?'#fff':'#1f2937';
+  t.f.forEach(c=>{const x1=x+W,y1=t.y,x2=c.x,y2=c.y,xm=x1+GX/2;out+=`<path d="M${x1} ${y1}H${xm}V${y2}H${x2}" fill="none" stroke="#6b7280" stroke-width="1.6"/>`});
+  out+=`<rect x="${x}" y="${y}" width="${W}" height="${t.h}" rx="6" fill="${fill}" stroke="${t.n.raiz?'#D93A32':stroke}" stroke-width="${t.n.raiz?4:1.8}"/>`;
+  t.ls.forEach((l,i)=>{out+=`<text x="${x+W/2}" y="${y+16+i*LH}" text-anchor="middle" font-size="10.5" ${r?'font-weight="700"':''} fill="${txt}">${esc(l)}</text>`});
+  if(t.tag)out+=`<text x="${x+W/2}" y="${y+t.h-5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#D93A32">CAUSA RAIZ</text>`;
+  t.f.forEach(desenha)};
+ desenha(T);
+ const vw=(md+1)*(W+GX)-GX+6,vh=T.sub+6;
+ const leg=`<g font-size="10" fill="#374151"><rect x="2" y="${vh+6}" width="14" height="10" rx="2" fill="#D93A32"/><text x="21" y="${vh+15}">Evento final</text><rect x="100" y="${vh+6}" width="14" height="10" rx="2" fill="#FDE9D2" stroke="#F28C28"/><text x="119" y="${vh+15}">Variação (fora do habitual)</text><rect x="270" y="${vh+6}" width="14" height="10" rx="2" fill="#E1EAFA" stroke="#2A62C9"/><text x="289" y="${vh+15}">Situação habitual</text><rect x="400" y="${vh+6}" width="14" height="10" rx="2" fill="#fff" stroke="#D93A32" stroke-width="3"/><text x="419" y="${vh+15}">Causa raiz</text></g>`;
+ return `<svg viewBox="-2 -2 ${vw+4} ${vh+26}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama da árvore de causas" style="width:100%;height:auto;font-family:Arial,sans-serif">${out}${leg}</svg>`;
+}
+function invArvRef(){const f=document.getElementById('ivArvSvg');if(f)f.innerHTML=invArvSvg(INV)}
 function invFishSvg(a){
  const cur=t=>{const x=String(t||'').replace(/\s+/g,' ').trim();return x},
   quebra=(t,n)=>{const w=cur(t).split(' '),l=[];let c='';w.forEach(x=>{if((c+' '+x).trim().length>n&&c){l.push(c);c=x}else c=(c+' '+x).trim()});if(c)l.push(c);return l.map(z=>z.length>n+6?z.slice(0,n+3)+'…':z)};
@@ -3532,7 +3557,7 @@ function docInvest(a){
  if(a.depos.length)h+=`${H('Depoimentos')}<table><tr><th>Nome</th><th>Papel</th><th style="width:80pt">Tipo de prova</th><th>O que disse</th></tr>${a.depos.map(d=>`<tr class="rw rw-${invScEvid(d.evid||'Testemunho')}"><td>${esc(d.nome||'—')}</td><td>${esc(d.papel||'—')}</td><td>${tag(d.evid||'Testemunho')}</td><td>${nl(d.texto)}</td></tr>`).join('')}</table>`;
  if(a.barreiras.length||temArv||pq.length||invTxt(a.pqProblema)||m6.some(x=>invTxt(x[1]))||a.fatores.length)h+=H('Análise das causas');
  if(a.barreiras.length)h+=`<h3>Análise de barreiras</h3><table><tr><th>Barreira ou proteção</th><th style="width:60pt">Existia?</th><th style="width:70pt">Funcionou?</th><th>Por quê</th></tr>${a.barreiras.map(b=>`<tr class="rw rw-${invScLi('barreiras',b)}"><td>${esc(b.b)}</td><td class="sc-${b.existia==='Não'?'r':'g'}">${b.existia==='Não'?'Não':'Sim'}</td><td class="sc-${b.funcionou==='Sim'?'g':b.funcionou==='NA'?'b':'r'}">${b.funcionou==='Sim'?'Sim':b.funcionou==='NA'?'Não se aplica':'Falhou'}</td><td>${esc(b.obs||'')}</td></tr>`).join('')}</table>`;
- if(temArv)h+=`<h3>Árvore de causas</h3><p class="small">Lê-se do evento final (no alto) para as causas: cada nível responde "o que foi necessário para isto acontecer?". Laranja: variação (algo fora do habitual). Azul: situação habitual. Contorno vermelho grosso: causa raiz.</p><ul class="arv">${arv(a.arvore)}</ul>`;
+ if(temArv)h+=`<h3>Árvore de causas</h3><p class="small">Lê-se do evento final (à esquerda) para as causas (à direita): cada nível responde "o que foi necessário para isto acontecer?". Laranja: variação (algo fora do habitual). Azul: situação habitual. Contorno vermelho grosso: causa raiz.</p><div class="fish">${invArvSvg(a)}</div>`;
  if(pq.length||invTxt(a.pqProblema))h+=`<h3>Cinco porquês</h3>${invTxt(a.pqProblema)?`<p><b>Problema:</b> ${esc(a.pqProblema)}</p>`:''}<ol>${pq.map(p=>`<li>${esc(p)}</li>`).join('')}</ol>${invTxt(a.pqRaiz)?`<p><b>Causa raiz encontrada:</b> ${esc(a.pqRaiz)}</p>`:''}`;
  if(m6.some(x=>invTxt(x[1])))h+=`<h3>Diagrama de causa e efeito (espinha de peixe — Ishikawa, 6M)</h3><div class="fish">${invFishSvg(a)}</div>`;
  if(a.fatores.length)h+=`<h3>Fatores que contribuíram</h3><div class="cx cx-o"><ul>${a.fatores.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div>`;

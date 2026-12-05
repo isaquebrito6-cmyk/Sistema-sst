@@ -264,3 +264,6 @@ Campos, tabelas e seções sem conteúdo não aparecem no relatório, e a numera
 
 ### Rascunho de causas sem IA
 Ao importar um relato (e no botão "Montar rascunho a partir do relato (sem IA)", na análise das causas), o sistema procura frases de causa ("porque…", "sem…", "não havia…", "estava desgastado") e preenche, só onde estiver vazio: barreiras, árvore de causas, 5 porquês, Ishikawa (6M) e fatores. A causa raiz fica para o investigador marcar.
+
+### Diagrama da árvore de causas
+A árvore agora é desenhada como diagrama (evento final à esquerda, causas à direita), ao vivo na tela da investigação e no relatório. Laranja = variação, azul = situação habitual, contorno vermelho grosso = causa raiz.
