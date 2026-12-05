@@ -1,0 +1,12 @@
+worker
+wrangler.jsonc
+README.md
+firestore.rules
+firebase.json
+.firebaserc
+.github
+.gitignore
+.assetsignore
+node_modules
+.wrangler
+.git
