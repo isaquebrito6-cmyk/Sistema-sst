@@ -267,3 +267,6 @@ Ao importar um relato (e no botão "Montar rascunho a partir do relato (sem IA)"
 
 ### Diagrama da árvore de causas
 A árvore agora é desenhada como diagrama (evento final à esquerda, causas à direita), ao vivo na tela da investigação e no relatório. Laranja = variação, azul = situação habitual, contorno vermelho grosso = causa raiz.
+
+## Relatório de investigação no modelo "Estudo de caso"
+O relatório agora segue o modelo do estudo de caso da empilhadeira: faixa amarela com título, quadro de identificação, barras de seção coloridas (azul, laranja, verde), espinha de peixe em caixas por categoria (6M) com as causas aprofundadas nos 5 porquês em vermelho, 5 porquês em tabela (com segunda cadeia opcional), causa raiz provável, plano de ação com tipo colorido, lição aprendida e tabela de participantes para assinatura. Campos novos: título do caso, potencial de gravidade, lição aprendida, verificação de eficácia e segunda cadeia de porquês. Seções vazias continuam sem aparecer.
