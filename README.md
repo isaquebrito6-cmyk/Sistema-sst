@@ -274,4 +274,3 @@ O relatório agora segue o modelo do estudo de caso da empilhadeira: faixa amare
 ## PDF do relatório de investigação e 5 porquês coerentes
 - O relatório de investigação agora tem a opção **PDF** (A4, várias páginas, cortando entre blocos, sem partir linhas de tabela ou figuras). Usa os mesmos geradores do PDF dos certificados (precisa de internet para carregá-los; se não houver, use Imprimir → Salvar como PDF).
 - O rascunho sem IA dos 5 porquês agora monta uma cadeia: o que aconteceu (1ª frase do relato) → condição do local → proteção ausente → causa de gestão. Só preenche o que o relato sustenta; o resto fica vazio para o investigador completar. O prompt da IA também exige essa cadeia.
-- Potencial de gravidade: botões "Adicionar exemplo" (atropelamento, queda, prensamento, choque, queda de material).
