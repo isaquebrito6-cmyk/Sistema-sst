@@ -3371,6 +3371,37 @@ function invCausasLocalBtn(){
  if(!fe.length){toast(INV.porques.every(invTxt)?'Os 5 porquês e os demais campos já estão preenchidos; o rascunho só completa o que está vazio. Para refazer, apague os porquês ou use "Refazer com IA".':'Não achei no relato frases de causa que eu consiga usar. Para um resultado profissional, use "Estudo do caso com IA".',9000);return}
  invRecorpo();toast('Rascunho feito: '+fe.join(', ')+'. É só uma sugestão: revise, marque a causa raiz e complete.',10000);
 }
+const INV_LIB_DOCX='https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js',INV_LIB_PDF='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',INV_LIB_PDFW='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+async function invLerArquivo(file){
+ const nome=String(file.name||'').toLowerCase();
+ if(file.size>15*1024*1024)throw new Error('O arquivo é grande demais (máximo 15 MB).');
+ if(/\.(txt|md|csv)$/.test(nome)||/^text\//.test(file.type))return (await file.text());
+ if(/\.rtf$/.test(nome))return (await file.text()).replace(/\\par[d]?/g,'\n').replace(/\{\\[^{}]*\}|\\[a-z]+-?\d* ?|[{}]/g,'');
+ const buf=await file.arrayBuffer();
+ if(/\.docx$/.test(nome)){
+  if(!window.mammoth)await carregaScript(window.INV_LIB_DOCX_TEST||INV_LIB_DOCX);
+  const r=await mammoth.extractRawText({arrayBuffer:buf});return r.value||'';
+ }
+ if(/\.pdf$/.test(nome)){
+  if(!window.pdfjsLib)await carregaScript(window.INV_LIB_PDF_TEST||INV_LIB_PDF);
+  pdfjsLib.GlobalWorkerOptions.workerSrc=window.INV_LIB_PDFW_TEST||INV_LIB_PDFW;
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;let out='';
+  for(let i=1;i<=Math.min(pdf.numPages,40);i++){const pg=await pdf.getPage(i),tc=await pg.getTextContent();let y=null;tc.items.forEach(it=>{const yy=Math.round(it.transform[5]);if(y!==null&&Math.abs(yy-y)>3)out+='\n';else if(y!==null)out+=' ';out+=it.str;y=yy});out+='\n\n'}
+  return out;
+ }
+ throw new Error('Formato não suportado. Use Word (.docx), PDF ou texto (.txt).');
+}
+async function invAbreArquivo(file){
+ if(!file)return;const tg=toast('Lendo o arquivo…',60000);
+ try{
+  let t=(await invLerArquivo(file)).replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+  if(t.length<30){toast('Não consegui tirar texto desse arquivo (se for PDF escaneado ou foto, não dá para ler). Cole o texto ou use um arquivo com texto.',8000);return}
+  if(t.length>20000)t=t.slice(0,20000);
+  const el=document.getElementById('ivImpTxt');if(el)el.value=t;
+  toast('Texto carregado de "'+file.name+'". Confira e toque em "Preencher a partir do texto" ou "Ler com IA".',9000);
+ }catch(e){console.warn(e);toast(e&&e.message&&!/^Falha ao carregar/.test(e.message)?e.message:'Não consegui ler o arquivo agora (precisa de internet para abrir Word e PDF). Cole o texto.',8000)}
+ finally{tg.remove();const f=document.getElementById('ivImpArq');if(f)f.value=''}
+}
 function invImportar(){
  const el=document.getElementById('ivImpTxt'),txt=el?el.value.trim():'';
  if(txt.length<30){toast('Cole primeiro o texto do relato (pelo menos algumas frases).',5000);return}
@@ -3399,7 +3430,7 @@ async function invImportarIa(){
  finally{tg.remove();const b2=document.getElementById('ivImpIa');if(b2)b2.disabled=false}
 }
 function invCorpo(){
- const impPainel=`<details class="inv-imp" style="margin:0 0 12px"><summary style="cursor:pointer;font-weight:600">Já tem o relato escrito? Cole aqui e o sistema preenche os campos</summary><p class="sm muted" style="margin:8px 0">Cole o texto do laudo, e-mail ou mensagem. Só são preenchidos os campos que estiverem vazios. Funciona melhor com linhas do tipo "Data: 12/03/2026", "Local: …", "14:30 - o operador…" e "Depoimento de Maria (testemunha): …".</p><textarea id="ivImpTxt" rows="6" placeholder="Cole o relato do evento aqui" style="width:100%"></textarea><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn s p" data-iv="imp">${ic('check')}Preencher a partir do texto</button><button type="button" class="btn s" data-iv="impIa" id="ivImpIa">${ic('search')}Ler com IA</button></div><p class="sm muted" style="margin:6px 0 0">"Ler com IA" envia o texto colado à Anthropic para estruturar os campos (veja a Política de Privacidade); o primeiro botão funciona no próprio aparelho, sem enviar nada.</p></details>`;
+ const impPainel=`<details class="inv-imp" style="margin:0 0 12px"><summary style="cursor:pointer;font-weight:600">Já tem o relato escrito? Cole aqui e o sistema preenche os campos</summary><p class="sm muted" style="margin:8px 0">Cole o texto do laudo, e-mail ou mensagem. Só são preenchidos os campos que estiverem vazios. Funciona melhor com linhas do tipo "Data: 12/03/2026", "Local: …", "14:30 - o operador…" e "Depoimento de Maria (testemunha): …".</p><div class="row" style="gap:8px;margin:0 0 8px;flex-wrap:wrap"><button type="button" class="btn s" data-iv="impArq">${ic('up')}Abrir arquivo (Word, PDF ou texto)</button><span class="sm muted">O texto do arquivo aparece abaixo para você conferir.</span><input type="file" id="ivImpArq" accept=".docx,.pdf,.txt,.md,.csv,.rtf,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden></div><textarea id="ivImpTxt" rows="6" placeholder="Cole o relato do evento aqui" style="width:100%"></textarea><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn s p" data-iv="imp">${ic('check')}Preencher a partir do texto</button><button type="button" class="btn s" data-iv="impIa" id="ivImpIa">${ic('search')}Ler com IA</button></div><p class="sm muted" style="margin:6px 0 0">"Ler com IA" envia o texto colado à Anthropic para estruturar os campos (veja a Política de Privacidade); o primeiro botão funciona no próprio aparelho, sem enviar nada.</p></details>`;
  return impPainel+invLegenda()+`<p class="sm muted" style="margin:0 0 12px">Preencha o que souber e salve a qualquer momento: dá para voltar depois e completar. O relatório mostra só o que foi preenchido. Descreva fatos e condições, não culpados: "não foi cuidadoso" não é uma causa.</p>`+
  invSec(1,'Identificação do evento',`<div id="iv_ident">${invIdent()}</div>`,true)+
  invSec(2,'O que aconteceu',`<div class="fg">${ivW('Título do caso (opcional)',ivI('titulo',INV.titulo,'placeholder="Ex.: Colisão de rack com a parede, danos materiais, sem vítimas"'),6,'Aparece na faixa amarela do relatório. Se ficar vazio, o sistema monta com o tipo, o agente e a lesão.')+ivW('O que o trabalhador estava fazendo?',ivT('atividade',INV.atividade,2,'A tarefa no momento do evento'),6)+ivW('Como esse trabalho é normalmente feito?',ivT('normal',INV.normal,3,'Procedimento, equipamentos e equipe em condições normais'),6,'O guia do Ministério do Trabalho recomenda começar por aqui, para depois comparar com o dia do acidente.')+ivW('Relato do evento',ivT('relato',INV.relato,5,'O que aconteceu, em ordem, do começo ao fim'),6)+ivW('Potencial de gravidade (o que poderia ter acontecido)',ivT('potencial',INV.potencial,3,'Ex.: a parede foi perfurada; uma pessoa do outro lado poderia ser ferida')+`<div style="margin-top:4px"><button type="button" class="btn s g" data-iv="potSug">${ic('plus')}Usar o exemplo</button> <span class="sm muted">entra como texto, você edita.</span></div>`,6)}</div><h4 class="inv-h">Linha do tempo</h4><p class="inv-help">Marque se cada fato é uma prova direta (visto, medido, fotografado, documento), um depoimento ou uma suposição.</p><div id="iv_tempo">${invTempo()}</div>`,true)+
@@ -3447,6 +3478,7 @@ async function invAddFotos(files){
 function invEdita(e){
  const t=e.target;if(!INV||!t.dataset)return;
  if(t.id==='ivFile'){if(e.type==='change'){invAddFotos(t.files);t.value=''}return}
+ if(t.id==='ivImpArq'){if(e.type==='change')invAbreArquivo(t.files&&t.files[0]);return}
  const fim=e.type==='change',v=t.type==='checkbox'?t.checked:t.value;
  if(t.dataset.ik){
   const k=t.dataset.ik;INV[k]=v;
@@ -3490,6 +3522,7 @@ function invClique(e){
  else if(a==='imp')invImportar();
  else if(a==='causasLocal')invCausasLocalBtn();
  else if(a==='impIa')invImportarIa();
+ else if(a==='impArq'){const f=document.getElementById('ivImpArq');if(f)f.click()}
 }
 async function invColarBotao(){
  try{
