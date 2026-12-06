@@ -6414,8 +6414,27 @@ function planoCard(){
  const usados=L('empresas').length,lim=+c.limiteEmpresas||0;
  return `<div class="card"><h3>Plano</h3><div class="kv"><div><span>Plano</span>${esc(c.plano||'—')}</div><div><span>Pagamento</span><span class="chip ${PAG_COR[c.statusPagamento||'ok']}">${PAG_NOME[c.statusPagamento||'ok']}</span></div><div><span>Vencimento</span>${fd(c.vencimento)}</div><div><span>Empresas cadastradas</span>${usados}${lim?' de '+lim:' (sem limite)'}</div></div>${lim&&usados>=lim?`<p class="sm" style="margin:8px 0 0;color:var(--med)">Limite de empresas atingido. Fale com o suporte para aumentar o plano.</p>`:''}</div>`;
 }
+/* lembra em que tela o usuário estava: ao atualizar a página (F5) volta para ela, não para o início */
+const NAV_KEY='sst_nav_v1';
+function navSalva(){try{if(!S.ready||S.navRestaurando)return;localStorage.setItem(NAV_KEY,JSON.stringify({u:S.authUser&&S.authUser.uid||'',role:S.role,mod:S.mod||'sst',view:S.view,emp:S.emp||'',rid:S.rid||'',sst:S.sst||'Todas'}))}catch(e){}}
+function navRestaura(){
+ try{
+  const j=JSON.parse(localStorage.getItem(NAV_KEY)||'null');if(!j||!j.view)return;
+  if(S.usingAuth&&j.u!==(S.authUser&&S.authUser.uid||''))return;
+  if(!S.usingAuth&&j.role&&NAV[j.role]&&j.role!==S.role){setRole(j.role)}
+  const mod=j.mod==='rh'&&rhPode()?'rh':j.mod==='fin'&&S.role==='consultoria'?'fin':'sst';
+  const antes=S.mod;S.mod=mod;
+  const nav=rhNavAtual()||[];
+  if(!nav.some(n=>n[0]===j.view)){S.mod=antes;return}
+  S.view=j.view;
+  if(j.emp&&G('empresas',j.emp))S.emp=j.emp;
+  if(j.rid&&(G('empresas',j.rid)||G('clinicas',j.rid)))S.rid=j.rid;
+  if(j.sst)S.sst=j.sst;
+ }catch(e){}
+}
 function render(){
  if(!S.ready)return;
+ navSalva();
  const f=document.activeElement;const fid=f&&f.id&&f.tagName==='INPUT'&&$('#app').contains(f)?f.id:null;const pos=fid?f.selectionStart:0;
  const sc=window.scrollY;
  $('#app').innerHTML=shell();
@@ -6884,7 +6903,7 @@ async function iniciarSemAuth(){
  $('#app').innerHTML='<div class="content"><p class="muted">Carregando…</p></div>';
  S.cloud=await initData();
  if(DB.db)await new Promise(r=>setTimeout(r,800));
- S.ready=true;render();
+ S.ready=true;navRestaura();render();
 }
 function iniciarComAuth(){
  S.usingAuth=true;
@@ -6902,7 +6921,7 @@ function iniciarComAuth(){
   $('#app').innerHTML='<div class="content"><p class="muted">Entrando…</p></div>';
   const ok=await resolverPerfil(user);
   if(!ok){renderSemPerfil();return}
-  if(!S.ready){S.cloud=await initData();S.ready=true;audit('acessar','usuarios',user.uid,{role:S.papel})}
+  if(!S.ready){S.cloud=await initData();S.ready=true;navRestaura();audit('acessar','usuarios',user.uid,{role:S.papel})}
   resetInactivityTimer();
   render();
  });

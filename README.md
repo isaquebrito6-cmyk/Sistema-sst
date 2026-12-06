@@ -286,3 +286,6 @@ Seção "E. Confirmação das hipóteses": o botão "Gerar perguntas de verifica
 
 ## Importar o relato de um arquivo
 No painel "Já tem o relato escrito?" da investigação há o botão **Abrir arquivo (Word, PDF ou texto)**: lê .docx, .pdf (com texto), .txt, .md, .csv e .rtf, coloca o texto na caixa para conferência e, com "Preencher a partir do texto" (ou "Ler com IA"), cria a investigação: dados, linha do tempo, depoimentos, árvore, porquês, espinha de peixe e perguntas de verificação. Word e PDF carregam as bibliotecas mammoth e pdf.js do cdnjs (precisam de internet). PDF escaneado (foto) não tem texto e não é lido.
+
+## Atualizar a página (F5) mantém a tela
+O app guarda no navegador (localStorage `sst_nav_v1`) a área (SST, RH ou Financeiro), a tela, a empresa selecionada e o filtro; ao atualizar a página ou reabrir o app, volta para a mesma tela. Com login, só restaura para o mesmo usuário. Janelas abertas (fichas, formulários, relatórios) não são restauradas.
