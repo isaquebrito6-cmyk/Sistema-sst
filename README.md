@@ -280,3 +280,6 @@ O botão "Estudo do caso com IA" (investigação, seção de análise) agora mon
 
 ## Estrutura para o Cloudflare (Workers Builds)
 Os arquivos do site ficam na raiz (como no GitHub Pages); `.assetsignore` esconde o que não é do site; `worker/index.js` atende `/api/*` e entrega o resto como arquivos estáticos; `wrangler.jsonc` liga tudo (`keep_vars` mantém as variáveis e segredos do painel, como `ANTHROPIC_API_KEY`). A pasta `functions/` (modelo do Cloudflare Pages) foi removida: com ela, o deploy do Workers falhava a cada envio. O comando de deploy continua `npx wrangler deploy`.
+
+## Confirmação das hipóteses (investigação)
+Seção "E. Confirmação das hipóteses": o botão "Gerar perguntas de verificação" (e o rascunho sem IA, e a IA depois de responder) cria perguntas por tipo de evento (empilhadeira/manobra, queda, escorregão, prensamento/corte, elétrico ou genérico), uma para cada hipótese (V) da espinha de peixe. Para cada uma, escolha A verificar, Confirmado ou Descartado e anote o que encontrou. No relatório: tabela "Verificação das hipóteses" colorida, hipóteses confirmadas viram (C) em verde na espinha, descartadas saem do desenho, pontos ainda a verificar entram em "Lições e pendências", respostas "(a confirmar)" dos porquês ficam em amarelo e nós da árvore terminados em (V) ou "(a confirmar)" aparecem tracejados em amarelo.

@@ -3041,6 +3041,7 @@ function invNorm(r){
  if(!r.docs||typeof r.docs!=='object')r.docs={};
  if(!r.m6||typeof r.m6!=='object')r.m6={};
  if(!Array.isArray(r.porques2)||!r.porques2.length)r.porques2=['','','','',''];
+ if(!Array.isArray(r.verif))r.verif=[];
  if(!Array.isArray(r.porques)||!r.porques.length)r.porques=['','','','',''];
  if(!r.arvore||!r.arvore.id)r.arvore={id:'r',txt:'',nat:'var',filhos:[]};
  if(!r.pgr)r.pgr=INV_PGR[0];
@@ -3117,10 +3118,80 @@ const invDepos=()=>INV.depos.map((d,i)=>`<div class="inv-card" data-sc="${invScL
 const invBarreiras=()=>INV.barreiras.map((b,i)=>`<div class="inv-li" data-sc="${invScLi('barreiras',b)}"><input type="text" data-il="barreiras" data-ii="${i}" data-if="b" value="${esc(b.b)}" placeholder="Barreira ou proteção (ex.: proteção da máquina, procedimento, treinamento, EPI)" style="flex:2;min-width:200px"><select data-il="barreiras" data-ii="${i}" data-if="existia" aria-label="Existia?">${opts([['Sim','Existia'],['Não','Não existia']],b.existia||'Sim')}</select><select data-il="barreiras" data-ii="${i}" data-if="funcionou" aria-label="Funcionou?">${opts([['Sim','Funcionou'],['Não','Falhou'],['NA','Não se aplica']],b.funcionou||'Não')}</select><input type="text" data-il="barreiras" data-ii="${i}" data-if="obs" value="${esc(b.obs)}" placeholder="Por quê?" style="flex:2;min-width:160px">${invDel('barreiras',i)}</div>`).join('')+invAdd('barreiras','Adicionar barreira');
 const INV_POT_FRASE='A parede foi perfurada; uma pessoa do outro lado poderia ser ferida.';
 function invPotSugestao(){return INV_POT_FRASE}
+
+/* ---- confirmação das hipóteses: perguntas de verificação por tipo de evento ---- */
+function invVerifBase(t){
+ const V=(k,q,h)=>({k,q,h});
+ const G=[V('maquina','O equipamento ou a máquina estava em boas condições (manutenção, proteções, alarmes)?','Equipamento sem manutenção ou proteção adequada'),V('meio','O ambiente (piso, iluminação, organização) estava adequado?','Ambiente de trabalho inadequado'),V('metodo','Existe procedimento escrito para esta tarefa e ele foi seguido?','Procedimento ausente ou não seguido'),V('mao','O trabalhador tinha treinamento e autorização para a tarefa?','Treinamento ou autorização insuficientes'),V('material','O material ou a ferramenta usada estava adequado?','Material ou ferramenta inadequados'),V('medicao','Havia inspeção ou monitoramento desta condição antes do evento?','Sem inspeção ou monitoramento da condição')];
+ if(/empilhadeira|paleteira|transpalete|manobra|colis|torre|caminh|veiculo|trator|carrinho eletrico/.test(t))return [
+  V('maquina','A altura da torre ou da carga limitava a visão do operador?','Torre ou carga limitando a visão do operador'),
+  V('maquina','O equipamento tinha buzina de ré, sinal luminoso e espelho ou câmera funcionando?','Equipamento sem auxílios de visão ou alerta funcionando'),
+  V('meio','Qual era a distância entre as gaiolas ou estruturas e a parede ou guarda-corpo?','Espaço de manobra menor que o necessário'),
+  V('meio','Como estava a iluminação no horário do evento?','Iluminação insuficiente no horário do evento'),
+  V('meio','A área de manobra e de giro estava demarcada no piso?','Área de manobra sem demarcação no piso'),
+  V('metodo','Existe procedimento escrito para essa manobra, com distância mínima e auxiliar?','Procedimento sem distância mínima nem auxiliar de manobra'),
+  V('metodo','Havia sinaleiro ou auxiliar na manobra?','Manobra feita sem sinaleiro ou auxiliar'),
+  V('mao','O operador estava no fim do turno, com pressa ou sob pressão de prazo?','Fadiga ou pressa no fim do turno'),
+  V('mao','O operador tinha treinamento e autorização vigentes para esse equipamento?','Treinamento ou autorização insuficientes'),
+  V('material','A gaiola ou a carga estava dentro do padrão de altura e de posição?','Carga ou gaiola fora do padrão de altura ou posição'),
+  V('medicao','O layout e a distância de segurança são inspecionados antes de manobrar?','Layout e distância de segurança sem inspeção periódica')];
+ if(/altura|queda|escada|andaime|telhado|plataforma|cinto|trava.?quedas/.test(t)&&!/escorreg/.test(t))return [
+  V('maquina','O ponto de ancoragem, o guarda-corpo ou a escada estavam íntegros?','Proteção contra queda ausente ou danificada'),
+  V('meio','O local tinha abertura, desnível ou piso irregular sem proteção?','Desnível ou abertura sem proteção'),
+  V('metodo','Havia permissão de trabalho em altura e análise de risco?','Trabalho em altura sem permissão e análise de risco'),
+  V('mao','O trabalhador tinha treinamento de NR-35 válido?','Treinamento de trabalho em altura vencido ou ausente'),
+  V('material','O cinto, o talabarte e os acessórios estavam inspecionados?','EPI contra queda sem inspeção'),
+  V('medicao','Havia inspeção do local e dos equipamentos antes do trabalho?','Sem inspeção prévia do local de trabalho')];
+ if(/escorreg|piso molhado|rampa|tropec|piso/.test(t))return [
+  V('maquina','Havia vazamento ou goteira de algum equipamento no local?','Vazamento ou goteira no local'),
+  V('meio','O piso estava molhado, liso ou irregular? Havia iluminação suficiente?','Piso molhado, liso ou irregular'),
+  V('metodo','Existe rotina de limpeza e sinalização de piso molhado?','Sem rotina de limpeza e sinalização do piso'),
+  V('mao','O trabalhador usava calçado adequado ao piso?','Calçado inadequado para o piso'),
+  V('material','O revestimento do piso era antiderrapante?','Piso sem revestimento antiderrapante'),
+  V('medicao','Há inspeção periódica do piso e das rampas?','Sem inspeção periódica do piso e das rampas')];
+ if(/prens|esmag|amput|serra|corte|engrenagem|rolo|guilhotina|furadeira|esmerilhadeira|lixadeira|torno/.test(t))return [
+  V('maquina','A máquina tinha proteção fixa ou móvel e intertravamento funcionando?','Máquina sem proteção ou com proteção burlada'),
+  V('meio','O espaço ao redor permitia trabalhar com segurança?','Espaço de trabalho inadequado'),
+  V('metodo','Havia procedimento de bloqueio (LOTO) e de operação segura?','Sem procedimento de bloqueio e operação segura'),
+  V('mao','O trabalhador tinha treinamento da NR-12 para a máquina?','Treinamento da máquina insuficiente'),
+  V('material','A peça ou o material estava fixado corretamente?','Peça ou material mal fixado'),
+  V('medicao','As proteções são inspecionadas periodicamente?','Sem inspeção periódica das proteções')];
+ if(/eletric|choque|energiz|fia[cç]|tomada|painel|quadro/.test(t))return [
+  V('maquina','A instalação ou o equipamento tinha isolamento e aterramento adequados?','Instalação sem isolamento ou aterramento adequados'),
+  V('meio','O local estava úmido ou havia partes energizadas expostas?','Partes energizadas expostas ou local úmido'),
+  V('metodo','Foi feito o desligamento, bloqueio e teste de ausência de tensão?','Serviço sem bloqueio e teste de ausência de tensão'),
+  V('mao','O trabalhador tinha treinamento e autorização da NR-10?','Treinamento ou autorização da NR-10 ausentes'),
+  V('material','As ferramentas e os EPIs eram isolados e inspecionados?','Ferramentas ou EPIs sem isolamento ou inspeção'),
+  V('medicao','Havia inspeção periódica da instalação?','Sem inspeção periódica da instalação')];
+ return G;
+}
+function invVerifGerar(addM6){
+ const t=norm([INV.relato,INV.atividade,INV.agente,INV.tipo,INV.causasImed].filter(Boolean).join(' '));
+ if(!Array.isArray(INV.verif))INV.verif=[];
+ const treinado=/(treinad|capacitad|habilitad)/.test(t)&&!/(nao|sem|falta de)\s+(estav\w+\s+)?(treinad|capacitad|habilitad|treinamento)/.test(t);
+ const sem=x=>norm(String(x||'').replace(/\s*\([RFVC]\)\s*$/i,''));
+ const tem=new Set(INV.verif.map(v=>norm(v.h)));let n=0;
+ const poe=(k,lin)=>{const ls=String(INV.m6[k]||'').split('\n').map(x=>x.trim()).filter(Boolean);if(!ls.some(l=>sem(l)===sem(lin))){ls.push(lin);INV.m6[k]=ls.join('\n')}};
+ invVerifBase(t).forEach(b=>{
+  if(treinado&&b.k==='mao'&&/treinamento|autoriza/i.test(b.h))return;
+  if(tem.has(norm(b.h)))return;
+  INV.verif.push({k:b.k,q:b.q,h:b.h,st:'',resp:''});n++;
+  if(addM6)poe(b.k,b.h+' (V)');
+ });
+ if(addM6&&treinado)poe('mao','Colaborador treinado e capacitado, conforme o relato (R): treinamento não é a causa provável');
+ return n;
+}
+const INV_VF_ST=[['','A verificar'],['conf','Confirmado'],['desc','Descartado']];
+const invVerifUi=()=>{
+ const v=INV.verif||[];if(!v.length)return '<p class="inv-help">Ainda não há perguntas. Toque em "Gerar perguntas de verificação".</p>';
+ const lab=Object.fromEntries(INV_M6.map(([k,l])=>[k,l.split(' (')[0]]));
+ const c=v.filter(x=>x.st==='conf').length,d=v.filter(x=>x.st==='desc').length;
+ return `<p class="inv-help"><b>${c}</b> confirmada(s), <b>${d}</b> descartada(s), <b>${v.length-c-d}</b> a verificar. Hipótese descartada sai da espinha de peixe; confirmada vira (C) em verde.</p>`+v.map((x,i)=>`<div class="inv-li" data-sc="${x.st==='conf'?'g':x.st==='desc'?'b':'y'}" style="flex-wrap:wrap;align-items:flex-start"><div style="flex:1 1 100%"><b>${esc(lab[x.k]||x.k)}:</b> ${esc(x.q)}<br><span class="sm muted">Hipótese: ${esc(x.h)}</span></div><select data-vf="${i}" data-vff="st" style="min-width:130px">${INV_VF_ST.map(([a,b])=>`<option value="${a}" ${(x.st||'')===a?'selected':''}>${b}</option>`).join('')}</select><input type="text" data-vf="${i}" data-vff="resp" value="${esc(x.resp||'')}" placeholder="O que foi encontrado (medida, foto, documento)" style="flex:1;min-width:180px"><button type="button" class="btn s d" data-iv="verifDel" data-ii="${i}" aria-label="Remover">${ic('x')}</button></div>`).join('');
+};
 const invPorques=()=>INV.porques.map((p,i)=>`<div class="inv-li"><b style="min-width:70px">Por quê? ${i+1}</b><input type="text" data-pq="${i}" value="${esc(p)}" style="flex:1;min-width:200px" placeholder="${i?'Por que isso aconteceu?':'Por que o acidente aconteceu?'}"></div>`).join('')+`<div class="row" style="gap:8px"><button type="button" class="btn s g" data-iv="pqAdd">${ic('plus')}Mais um porquê</button>${INV.porques.length>1?`<button type="button" class="btn s g d" data-iv="pqDel">Tirar o último</button>`:''}</div>`;
 const invPorques2=()=>(INV.porques2||['','','','','']).map((p,i)=>`<div class="inv-li"><b style="min-width:70px">Por quê? ${i+1}</b><input type="text" data-pq2="${i}" value="${esc(p)}" style="flex:1;min-width:200px" placeholder="${i?'Por que isso aconteceu?':'Por que o problema aconteceu?'}"></div>`).join('');
 const invPlano=()=>INV.plano.map((p,i)=>`<div class="inv-card" data-sc="${invScLi('plano',p)}"><div class="fg">${ivW('Ação',`<textarea rows="2" data-il="plano" data-ii="${i}" data-if="acao" placeholder="O que será feito">${esc(p.acao)}</textarea>`,6)+ivW('Tipo',`<select data-il="plano" data-ii="${i}" data-if="tipo">${opts(['Imediata (contenção)','Proibição','Engenharia','Obrigação','Gestão','Treinamento','Corretiva','Preventiva'],p.tipo||'Corretiva')}</select>`,2)+ivW('Responsável',`<input type="text" data-il="plano" data-ii="${i}" data-if="resp" value="${esc(p.resp)}">`,2)+ivW('Prazo',`<input type="date" data-il="plano" data-ii="${i}" data-if="prazo" value="${esc(p.prazo)}">`,2)}</div><div class="row" style="justify-content:space-between;margin-top:6px;align-items:center">${p.acaoId?'<span class="chip low">Já está no Plano de ação</span>':'<span></span>'}${invDel('plano',i)}</div></div>`).join('')+invAdd('plano','Adicionar ação');
-const INV_RE={ident:invIdent,tempo:invTempo,fotos:invFotos,depos:invDepos,barreiras:invBarreiras,arvore:invArvore,porques:invPorques,plano:invPlano};
+const INV_RE={verif:invVerifUi,ident:invIdent,tempo:invTempo,fotos:invFotos,depos:invDepos,barreiras:invBarreiras,arvore:invArvore,porques:invPorques,plano:invPlano};
 function invRe(n){const el=document.getElementById('iv_'+n);if(el&&INV_RE[n])el.innerHTML=INV_RE[n]();if(n==='arvore')invArvRef()}
 const invSec=(n,t,corpo,aberto)=>`<details class="inv-sec" ${aberto?'open':''}><summary><span class="n">${n}</span>${t}</summary><div class="inv-b">${corpo}</div></details>`;
 /* ---- importar relato colado: lê um texto livre (laudo, e-mail, WhatsApp) e preenche os campos vazios ---- */
@@ -3257,15 +3328,16 @@ function invCausasLocal(){
  // árvore (só se vazia)
  const vazia=!invTxt(INV.arvore.txt)&&!(INV.arvore.filhos||[]).length;
  if(vazia&&causas.length){
-  const topo=invTxt(INV.lesao)?(INV.tipo&&INV.tipo!==INV_TIPOS[3]?'Acidente com ':'Evento: ')+INV.lesao:(INV.tipo||'Evento');
+  const rn=norm(INV.relato||'');const topo=invTxt(INV.lesao)?(INV.tipo&&INV.tipo!==INV_TIPOS[3]?'Acidente com ':'Evento: ')+INV.lesao:/dano/.test(rn)?'Danos materiais'+(/(nao houve|sem) vitima/.test(rn)?' (sem vítimas)':''):(INV.tipo||'Evento');
   const no=t=>({id:uid(),txt:invCap(t),nat:'var',raiz:false,filhos:[]});
   const r=INV.arvore;r.txt=topo;r.nat='var';
-  const base=mecanismo?no(mecanismo):r;if(mecanismo)r.filhos=[base];
+  const evt=invEvento(INV.relato)||(mecanismo?invEvento(mecanismo):'');const base=evt?no(evt):r;if(evt)r.filhos=[base];
   const c0=ord.filter(c=>camada(c)<2).map(c=>no(c.f)),c2=ord.filter(c=>camada(c)===2).map(c=>no(c.f));
   base.filhos=c0;if(c2.length){if(c0.length)c0[c0.length-1].filhos=c2;else base.filhos=c2}
   fe.push('árvore de causas')
  }
  // 5 porquês (só se vazio): uma cadeia de verdade, do que aconteceu até a causa de gestão (cada resposta explica a anterior)
+ {const nv=invVerifGerar(true);if(nv)fe.push('perguntas de verificação ('+nv+')')}
  if(INV.porques.some(x=>!invTxt(x))){
   const prim=sec=>ord.find(c=>camada(c)===sec);
   const m1=invEvento(INV.relato);
@@ -3340,7 +3412,8 @@ function invCorpo(){
   <h4 class="inv-h">B. Árvore de causas</h4><p class="inv-help">Comece pelo evento final (a lesão ou o dano). Para cada fato, pergunte: <b>o que foi necessário para isto acontecer?</b> Cada resposta vira um antecedente. Marque "Variação" quando era algo fora do habitual (ex.: a peça emperrou) e "Situação habitual" quando já fazia parte do trabalho (ex.: não havia proteção). Marque "Causa raiz" onde a investigação chega à origem.</p><div id="ivArvSvg" class="inv-fish">${invArvSvg(INV)}</div><div id="iv_arvore">${invArvore()}</div>
   <h4 class="inv-h">C. Cinco porquês</h4><div class="fg">${ivW('Problema',ivI('pqProblema',INV.pqProblema,'placeholder="Ex.: o trabalhador teve o dedo cortado"'),6)}</div><div id="iv_porques" style="margin-top:8px">${invPorques()}</div><details class="inv-sec" style="margin-top:8px"${invTxt(INV.pqProblema2)?' open':''}><summary style="cursor:pointer;font-weight:600">Segunda cadeia de porquês (opcional)</summary><p class="inv-help">Use quando há duas linhas de causa independentes (por exemplo, a visão da operadora e a posição dos racks).</p><div class="fg">${ivW('Problema da segunda cadeia',ivI('pqProblema2',INV.pqProblema2,'placeholder="Ex.: o rack ficou encostado na parede"'),6)}</div><div style="margin-top:8px">${invPorques2()}</div></details><div class="fg" style="margin-top:8px">${ivW('Causa raiz encontrada',ivI('pqRaiz',INV.pqRaiz),6)}</div>
   <h4 class="inv-h">D. Diagrama de Ishikawa (6M)</h4><p class="inv-help">Uma causa por linha, em cada grupo. Dica: marque ao final de cada causa (R) se foi relatada, (F) se aparece nas fotos ou (V) se ainda precisa ser verificada. Causas que também aparecem nos 5 porquês ficam em vermelho no desenho.</p><div id="ivFish" class="inv-fish">${invFishSvg(INV)}</div><div class="fg">${INV_M6.map(([k,l])=>ivW(l,`<textarea rows="3" data-m6="${k}">${esc(INV.m6[k]||'')}</textarea>`,3)).join('')}</div>
-  <h4 class="inv-h">E. Fatores que contribuíram</h4><div class="inv-fat">${INV_FATORES.map(f=>`<label class="chk"><input type="checkbox" data-fat="${esc(f)}" ${INV.fatores.includes(f)?'checked':''}><span>${esc(f)}</span></label>`).join('')}</div>`,false)+
+  <h4 class="inv-h">E. Confirmação das hipóteses</h4><p class="inv-help">Cada hipótese (V) do diagrama vira uma pergunta. Responda o que você verificou no local: <b>Confirmado</b> ou <b>Descartado</b>. O relatório separa o que foi confirmado do que ainda está a verificar.</p><div style="margin-bottom:8px"><button type="button" class="btn s g" data-iv="verifGera">${ic('plus')}Gerar perguntas de verificação</button></div><div id="iv_verif">${invVerifUi()}</div>
+  <h4 class="inv-h">F. Fatores que contribuíram</h4><div class="inv-fat">${INV_FATORES.map(f=>`<label class="chk"><input type="checkbox" data-fat="${esc(f)}" ${INV.fatores.includes(f)?'checked':''}><span>${esc(f)}</span></label>`).join('')}</div>`,false)+
  invSec(6,'Conclusão',`<div class="fg">${ivW('Causas imediatas',ivT('causasImed',INV.causasImed,3,'O que levou diretamente à lesão ou ao dano'),6)+ivW('Causas básicas / causa raiz',ivT('causaRaiz',INV.causaRaiz,3,'Falhas de gestão, procedimento, projeto, treinamento… que permitiram o evento'),6)+ivW('Conclusão da investigação',ivT('conclusao',INV.conclusao,4),6)+ivW('Recomendações',ivT('recomend',INV.recomend,3),6)+ivW('Inventário de riscos do PGR',ivS('pgr',INV.pgr,INV_PGR),3,'A NR-1 (1.5.5.5.2) pede que a análise forneça evidências para revisar as medidas de prevenção.')+ivW('Observações sobre o PGR',ivI('pgrObs',INV.pgrObs),3)+ivW('Situação da investigação',ivS('status',INV.status,['Em andamento','Concluída']),3)+ivW('Lição aprendida (uma frase)',ivI('licao',INV.licao,'placeholder="Ex.: Sem visão, a manobra para."'),6)+ivW('Pontos a verificar / informações que faltam',ivT('verificar',INV.verificar,3,'Uma por linha'),6)}</div>`,false)+
  invSec(7,'Plano de ação e responsáveis',`<div id="iv_plano">${invPlano()}</div><div class="fg" style="margin-top:8px">${ivW('Verificação de eficácia',ivI('eficacia',INV.eficacia,'placeholder="Ex.: conferir em 30 e 90 dias o afastamento e novas colisões ou quase acidentes"'),12)}</div><div style="margin-top:8px"><button type="button" class="btn s" data-iv="acoes">${ic('tasks')}Enviar as ações novas ao Plano de ação</button></div><h4 class="inv-h">Quem assina o relatório</h4><div class="fg">${ivW('Investigador (nome)',ivI('invNome',INV.invNome),3)+ivW('Função / registro profissional',ivI('invReg',INV.invReg),3)+ivW('Responsável técnico (nome)',ivI('tecNome',INV.tecNome),3)+ivW('Registro profissional',ivI('tecReg',INV.tecReg),3)+ivW('Representante da CIPA',ivI('cipaNome',INV.cipaNome),3)+ivW('Representante da empresa',ivI('empNome',INV.empNome),3)}</div>`,false);
 }
@@ -3387,6 +3460,7 @@ function invEdita(e){
   if(t.dataset.tf==='txt'){n.txt=v;invArvRef()}
   else if(fim){if(t.dataset.tf==='nat')n.nat=v;else n.raiz=v;invRe('arvore')}}
  else if(t.dataset.m6){INV.m6[t.dataset.m6]=v;const f=document.getElementById('ivFish');if(f)f.innerHTML=invFishSvg(INV)}
+ else if(t.dataset.vf!==undefined){const it=(INV.verif||[])[+t.dataset.vf];if(it){it[t.dataset.vff]=v;if(fim&&t.dataset.vff==='st'){const f=document.getElementById('ivFish');if(f)f.innerHTML=invFishSvg(INV);invRe('verif')}}}
  else if(t.dataset.pq!==undefined)INV.porques[+t.dataset.pq]=v;
  else if(t.dataset.pq2!==undefined){if(!Array.isArray(INV.porques2))INV.porques2=['','','','',''];INV.porques2[+t.dataset.pq2]=v}
  else if(t.dataset.doc){const d=INV.docs[t.dataset.doc]=INV.docs[t.dataset.doc]||{};d[t.dataset.df]=v}
@@ -3406,6 +3480,8 @@ function invClique(e){
  else if(a==='tAdd'){const n=invNo(d.id);if(!n)return;const f={id:uid(),txt:'',nat:'var',raiz:false,filhos:[]};n.filhos=n.filhos||[];n.filhos.push(f);invRe('arvore');const el=document.querySelector('[data-tn="'+f.id+'"][data-tf="txt"]');if(el)el.focus()}
  else if(a==='tDel'){const n=invNo(d.id),p=invPai(d.id);if(!n||!p)return;const faz=()=>{p.filhos=p.filhos.filter(x=>x.id!==d.id);invRe('arvore')};if((n.filhos||[]).length||invTxt(n.txt))ask('Remover este fato'+((n.filhos||[]).length?' e tudo o que está abaixo dele':'')+'?','Remover',faz);else faz()}
  else if(a==='potSug'){const x=invPotSugestao();INV.potencial=invTxt(INV.potencial)&&!String(INV.potencial).includes(x)?String(INV.potencial).replace(/\s+$/,'')+' '+x:x;const t=document.querySelector('[data-ik="potencial"]');if(t)t.value=INV.potencial}
+ else if(a==='verifGera'){const n=invVerifGerar(true);invRe('verif');const f=document.getElementById('ivFish');if(f)f.innerHTML=invFishSvg(INV);document.querySelectorAll('[data-m6]').forEach(x=>{x.value=INV.m6[x.dataset.m6]||''});toast(n?n+' pergunta(s) criada(s) e hipóteses (V) incluídas na espinha de peixe.':'As perguntas já existem.',5000)}
+ else if(a==='verifDel'){INV.verif.splice(+d.ii,1);invRe('verif');const f=document.getElementById('ivFish');if(f)f.innerHTML=invFishSvg(INV)}
  else if(a==='pqAdd'){INV.porques.push('');invRe('porques')}
  else if(a==='pqDel'){INV.porques.pop();invRe('porques')}
  else if(a==='acoes')invEnviarAcoes();
@@ -3505,6 +3581,7 @@ async function invSugerir(sub){
    const tp=['Imediata (contenção)','Proibição','Engenharia','Obrigação','Gestão','Treinamento','Corretiva','Preventiva'];
    const mantem=INV.plano.filter(x=>x.acaoId);
    INV.plano=[...mantem,...a.plano.filter(x=>invTxt(x&&x.acao)).slice(0,10).map(x=>({id:uid(),acao:invTxt(x.acao),tipo:tp.includes(x.tipo)?x.tipo:'Corretiva',resp:invTxt(x.resp),prazo:Number(x.dias)>0?addD(today(),Math.min(365,Math.round(Number(x.dias)))):''}))];fe.push('plano de ação ('+a.plano.length+')')}
+  {const nv=invVerifGerar(false);if(nv)fe.push('perguntas de verificação ('+nv+')')}
   if(!fe.length){toast('Nada foi preenchido: os campos já tinham conteúdo. Use "Refazer com IA" para substituir.',7000);return}
   INV.iaGerada=true;
   const ab=[...document.querySelectorAll('.inv-sec')].map(d=>d.open);
@@ -3541,7 +3618,8 @@ function invArvSvg(a){
   const x=t.x,y=t.y-t.h/2,r=t.d===0,hab=t.n.nat==='hab';
   const fill=r?'#D93A32':hab?'#E1EAFA':'#FDE9D2',stroke=r?'#9F1E18':hab?'#2A62C9':'#F28C28',txt=r?'#fff':'#1f2937';
   t.f.forEach(c=>{const x1=x+W,y1=t.y,x2=c.x,y2=c.y,xm=x1+GX/2;out+=`<path d="M${x1} ${y1}H${xm}V${y2}H${x2}" fill="none" stroke="#6b7280" stroke-width="1.6"/>`});
-  out+=`<rect x="${x}" y="${y}" width="${W}" height="${t.h}" rx="6" fill="${fill}" stroke="${t.n.raiz?'#D93A32':stroke}" stroke-width="${t.n.raiz?4:1.8}"/>`;
+  const hip=!r&&/\((?:V|a confirmar)\)\s*$/i.test(String(t.n.txt||''));
+  out+=`<rect x="${x}" y="${y}" width="${W}" height="${t.h}" rx="6" fill="${hip?'#FFF3C4':fill}" stroke="${hip?'#B8860B':t.n.raiz?'#D93A32':stroke}" stroke-width="${t.n.raiz?4:1.8}"${hip?' stroke-dasharray="6 3"':''}/>`;
   t.ls.forEach((l,i)=>{out+=`<text x="${x+W/2}" y="${y+16+i*LH}" text-anchor="middle" font-size="10.5" ${r?'font-weight="700"':''} fill="${txt}">${esc(l)}</text>`});
   if(t.tag)out+=`<text x="${x+W/2}" y="${y+t.h-5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#D93A32">CAUSA RAIZ</text>`;
   t.f.forEach(desenha)};
@@ -3556,10 +3634,11 @@ function invFishSvg(a){
   quebra=(t,n)=>{const w=cur(t).split(' '),l=[];let c='';w.forEach(x=>{if((c+' '+x).trim().length>n&&c){l.push(c);c=x}else c=(c+' '+x).trim()});if(c)l.push(c);return l};
  const m6=a.m6||{};
  const pqT=norm([...(a.porques||[]),...(a.porques2||[]),a.pqRaiz,a.causaRaiz].filter(Boolean).join(' '));
- const dest=c=>{const ws=norm(c.replace(/\([RFV]\)/gi,'')).split(/[^a-z0-9]+/).filter(x=>x.length>3);if(ws.length<2)return false;return ws.filter(x=>pqT.includes(x)).length/ws.length>=0.6&&pqT.length>0};
+ const vv=a.verif||[];
+ const dest=c=>{const ws=norm(c.replace(/\([RFVC]\)/gi,'')).split(/[^a-z0-9]+/).filter(x=>x.length>3);if(ws.length<2)return false;return ws.filter(x=>pqT.includes(x)).length/ws.length>=0.6&&pqT.length>0};
  const grupos=[['maquina','MÁQUINA',1],['meio','MEIO AMBIENTE',1],['metodo','MÉTODO',1],['mao','MÃO DE OBRA',0],['material','MATERIAL',0],['medicao','MEDIDA',0]];
  const W=235,X=[10,255,500],LH=13.2;
- const bloco=grupos.map(([k,tit,topo])=>{const ls=[];String(m6[k]||'').split('\n').map(cur).filter(Boolean).forEach(c=>{const d=dest(c);quebra(c,38).forEach((l,i)=>ls.push({t:l,d,ini:i===0}))});return {k,tit,topo,ls:ls.slice(0,9),mais:ls.length>9}});
+ const bloco=grupos.map(([k,tit,topo])=>{const ls=[];String(m6[k]||'').split('\n').map(cur).filter(Boolean).forEach(c=>{const base=c.replace(/\s*\([RFVC]\)\s*$/i,''),v=vv.find(x=>norm(x.h)===norm(base));if(v&&v.st==='desc')return;let cc=c,ok=false;if(v&&v.st==='conf'){cc=base+' (C)';ok=true}const d=dest(cc);quebra(cc,38).forEach((l,i)=>ls.push({t:l,d,ok,ini:i===0}))});return {k,tit,topo,ls:ls.slice(0,9),mais:ls.length>9}});
  const maxL=Math.max(3,...bloco.map(b=>b.ls.length+(b.mais?1:0))),BH=34+maxL*LH+8;
  const yEsp=BH+8+64,yB=yEsp+64;
  const efeito=invTxt(a.pqProblema)?a.pqProblema:invTxt(a.lesao)?(a.tipo?a.tipo+': ':'')+a.lesao:invTxt(a.relato)?cur(a.relato).slice(0,80):(a.tipo||'Evento');
@@ -3569,7 +3648,7 @@ function invFishSvg(a){
   const x=X[i%3],y=b.topo?8:yB;
   g+=`<rect x="${x}" y="${y}" width="${W}" height="${BH}" rx="12" fill="#FDE3C0" stroke="#F28C00" stroke-width="1.6"/>`;
   g+=`<text x="${x+W/2}" y="${y+19}" text-anchor="middle" font-size="12" font-weight="700" fill="#111">${esc(b.tit)}</text>`;
-  b.ls.forEach((l,li)=>{g+=`<text x="${x+10}" y="${y+36+li*LH}" font-size="10.5" ${l.d?'font-weight="700" fill="#C00000"':'fill="#1f2937"'}>${esc(l.t)}</text>`});
+  b.ls.forEach((l,li)=>{g+=`<text x="${x+10}" y="${y+36+li*LH}" font-size="10.5" ${l.d?'font-weight="700" fill="#C00000"':l.ok?'font-weight="700" fill="#0A7B3E"':'fill="#1f2937"'}>${esc(l.t)}</text>`});
   if(b.mais)g+=`<text x="${x+10}" y="${y+36+b.ls.length*LH}" font-size="9.5" fill="#92400E">… há mais causas neste grupo</text>`;
   const ax=x+W/2-10,ex=x+W/2+38;
   g+=b.topo?`<line x1="${ax}" y1="${y+BH}" x2="${ex-3}" y2="${yEsp-4}" stroke="#374151" stroke-width="2.2"/><polygon points="${ex},${yEsp} ${ex-9},${yEsp-6} ${ex-3},${yEsp-12}" fill="#374151"/>`:`<line x1="${ax}" y1="${y}" x2="${ex-3}" y2="${yEsp+4}" stroke="#374151" stroke-width="2.2"/><polygon points="${ex},${yEsp} ${ex-9},${yEsp+6} ${ex-3},${yEsp+12}" fill="#374151"/>`;
@@ -3616,9 +3695,10 @@ function docInvest(a){
   if(a.barreiras.length)h+=`<h3>Análise de barreiras</h3><table><tr><th>Barreira ou proteção</th><th style="width:60pt">Existia?</th><th style="width:70pt">Funcionou?</th><th>Por quê</th></tr>${a.barreiras.map(b=>`<tr class="rw rw-${invScLi('barreiras',b)}"><td>${esc(b.b)}</td><td class="sc-${b.existia==='Não'?'r':'g'}">${b.existia==='Não'?'Não':'Sim'}</td><td class="sc-${b.funcionou==='Sim'?'g':b.funcionou==='NA'?'b':'r'}">${b.funcionou==='Sim'?'Sim':b.funcionou==='NA'?'Não se aplica':'Falhou'}</td><td>${esc(b.obs||'')}</td></tr>`).join('')}</table>`;
   if(temArv)h+=`<h3>Árvore de causas</h3><p class="small">Lê-se do evento final (à esquerda) para as causas (à direita): cada nível responde "o que foi necessário para isto acontecer?".</p><div class="fish">${invArvSvg(a)}</div>`;
  }
- if(m6ok)h+=bar('Espinha de peixe (Ishikawa 6M)','o')+`<p class="small"><i>(R) relatado · (F) visto nas fotos · (V) a verificar | Em vermelho: causas aprofundadas nos 5 Porquês</i></p><div class="fish">${invFishSvg(a)}</div>`;
+ if(m6ok)h+=bar('Espinha de peixe (Ishikawa 6M)','o')+`<p class="small"><i>(R) relatado · (F) visto nas fotos · <span style="color:#0A7B3E;font-weight:700">(C) confirmado</span> · (V) a verificar | Em vermelho: causas aprofundadas nos 5 Porquês</i></p><div class="fish">${invFishSvg(a)}</div>`;
+ if((a.verif||[]).length){const vf=a.verif,c=vf.filter(x=>x.st==='conf').length,d=vf.filter(x=>x.st==='desc').length,lb=Object.fromEntries(INV_M6.map(([k,l])=>[k,l.split(' (')[0]]));h+=bar('Verificação das hipóteses','b')+`<p class="small"><b>${c}</b> confirmada(s) · <b>${d}</b> descartada(s) · <b>${vf.length-c-d}</b> a verificar</p><table><tr><th style="width:62pt">Grupo</th><th>Pergunta</th><th style="width:62pt">Situação</th><th>O que foi encontrado</th></tr>${vf.map(x=>`<tr class="rw rw-${x.st==='conf'?'g':x.st==='desc'?'b':'y'}"><td>${esc(lb[x.k]||x.k)}</td><td>${esc(x.q)}<br><span class="small">${esc(x.h)}</span></td><td class="sc-${x.st==='conf'?'g':x.st==='desc'?'b':'y'}">${x.st==='conf'?'Confirmado':x.st==='desc'?'Descartado':'A verificar'}</td><td>${esc(x.resp||'')}</td></tr>`).join('')}</table>`}
  const lcf=t=>{t=String(t||'').trim().replace(/^porque\s+/i,'').replace(/[.\s]+$/,'');return t?t[0].toLowerCase()+t.slice(1):''};
- const pqTab=(prob,arr,tit)=>{if(!arr.some(invTxt))return '';return (tit?`<h3>${esc(tit)}</h3>`:'')+`<table class="ie-pq"><tr><th style="width:24pt">Nº</th><th style="width:40%">Por quê?</th><th>Porque…</th></tr>${arr.map((x,i)=>{if(!invTxt(x))return '';const ant=i===0?lcf(prob):lcf(arr[i-1]);return `<tr><td class="n">${i+1}</td><td>${esc(ant&&ant.length<=80?'Por que '+ant+'?':(i===0?'Por que o evento ocorreu?':'Por que isso aconteceu?'))}</td><td>${esc(lcf(x))}</td></tr>`}).join('')}</table>`};
+ const pqTab=(prob,arr,tit)=>{if(!arr.some(invTxt))return '';return (tit?`<h3>${esc(tit)}</h3>`:'')+`<table class="ie-pq"><tr><th style="width:24pt">Nº</th><th style="width:40%">Por quê?</th><th>Porque…</th></tr>${arr.map((x,i)=>{if(!invTxt(x))return '';const ant=i===0?lcf(prob):lcf(arr[i-1]);return `<tr><td class="n">${i+1}</td><td>${esc(ant&&ant.length<=80?'Por que '+ant+'?':(i===0?'Por que o evento ocorreu?':'Por que isso aconteceu?'))}</td>${(()=>{const hip=/\(a confirmar\)\s*$/i.test(String(x));return `<td${hip?' class="sc-y"':''}>${esc(lcf(x).replace(/\s*\(a confirmar\)\s*$/i,''))}${hip?' <b>· a confirmar</b>':''}</td>`})()}</tr>`}).join('')}</table>`};
  if(pq.length||pq2.length){h+=bar('Cinco porquês','o');const dois=pq.length&&pq2.length;h+=pqTab(a.pqProblema,a.porques,dois?'A) '+(lcf(a.pqProblema)?invCap(lcf(a.pqProblema)):'Primeira cadeia'):'')+pqTab(a.pqProblema2,a.porques2,dois?'B) '+(lcf(a.pqProblema2)?invCap(lcf(a.pqProblema2)):'Segunda cadeia'):'')}
  const raizTxt=invTxt(a.causaRaiz)?a.causaRaiz:invTxt(a.pqRaiz)?a.pqRaiz:'';
  if(raizTxt)h+=`<div class="ie-raiz"><b>Causa raiz ${concl?'':'provável (a confirmar)'}:</b> ${nl(raizTxt)}</div>`;
@@ -3631,10 +3711,10 @@ function docInvest(a){
   if(invTxt(a.eficacia))h+=`<p><b>Eficácia:</b> ${esc(a.eficacia)}</p>`}
  // lições
  const pgrOk=a.pgr&&a.pgr!==INV_PGR[0];
- if(invTxt(a.licao)||invTxt(a.verificar)||pgrOk||invTxt(a.pgrObs)){
+ if(invTxt(a.licao)||invTxt(a.verificar)||(a.verif||[]).some(x=>!x.st)||pgrOk||invTxt(a.pgrObs)){
   h+=bar('Lições e pendências','b');
   if(invTxt(a.licao))h+=`<p class="ie-lic">${esc(a.licao)}</p>`;
-  const li=String(a.verificar||'').split('\n').map(x=>x.trim()).filter(Boolean);if(pgrOk||invTxt(a.pgrObs))li.push('Inventário de riscos do PGR: '+(a.pgr||'')+(invTxt(a.pgrObs)?' — '+a.pgrObs:''));
+  const li=String(a.verificar||'').split('\n').map(x=>x.trim()).filter(Boolean);(a.verif||[]).filter(x=>!x.st).forEach(x=>li.push('A verificar: '+x.q));if(pgrOk||invTxt(a.pgrObs))li.push('Inventário de riscos do PGR: '+(a.pgr||'')+(invTxt(a.pgrObs)?' — '+a.pgrObs:''));
   if(li.length)h+=`<ul>${li.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
  }
  const part=[['Investigador',a.invNome,a.invReg],['Responsável técnico',a.tecNome,a.tecReg],['CIPA',a.cipaNome,''],['Colaborador(a)',c.nome,''],['Liderança / empresa',a.empNome,'']];
