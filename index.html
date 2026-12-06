@@ -3212,7 +3212,7 @@ const invLc=t=>{t=String(t||'').trim();return t&&!/^[A-ZÁÉÍÓÚ]{2,}/.test(t)
 function invCausasExtrai(txt){
  const t=String(txt||'').replace(/\s+/g,' ').trim();if(!t)return {causas:[],mecanismo:''};
  const out=[];let mec='';
- const add=(f,tipo)=>{f=f.replace(/^(?:(?:porque|pois|que|e|ent[aã]o|quando|j[aá]|ao|mas)\s+)+/i,'').replace(/^[,;\s]+|[,;.\s]+$/g,'').trim();f=f.replace(/\bestarem\b/gi,'estavam').replace(/\bficarem\b/gi,'ficavam').replace(/\bestar\b/gi,'estava');if(tipo==='ausente'&&/\b(?:v[ií]tima|les[aã]o|lesoes|ferid|acidente|afastamento)/i.test(norm(f)))return;if(tipo==='causa'&&f&&!/\b(estav|estiv|hav|houve|foi|era|eram|ficou|ficav|n[aã]o|sem|falta|aus[eê]ncia|colad|molhad|bloquei|impedi|reduz|limit|cobr|escond|obstru)\w*/i.test(norm(f)))f=f+' contribuiu para o evento';if(f.length<6||f.length>110)return;const k=norm(f);if(out.some(o=>{const q=norm(o.f);return q===k||q.includes(k)||k.includes(q)}))return;out.push({f,tipo,k:invClasse(f)})};
+ const add=(f,tipo)=>{f=f.replace(/^(?:(?:porque|pois|que|e|ent[aã]o|quando|j[aá]|ao|mas)\s+)+/i,'').replace(/^[,;\s]+|[,;.\s]+$/g,'').trim();f=f.replace(/\bestarem\b/gi,'estavam').replace(/\bficarem\b/gi,'ficavam').replace(/\bestar\b/gi,'estava');if(/treinad|capacitad|habilitad|autorizad|adequad|em dia/i.test(norm(f))&&!/\b(?:nao|sem|falta|ausencia)\b/.test(norm(f)))return;if(tipo==='ausente'&&/\b(?:v[ií]tima|les[aã]o|lesoes|ferid|acidente|afastamento)/i.test(norm(f)))return;if(tipo==='causa'&&f&&!/\b(estav|estiv|hav|houve|foi|era|eram|ficou|ficav|n[aã]o|sem|falta|aus[eê]ncia|colad|molhad|bloquei|impedi|reduz|limit|cobr|escond|obstru)\w*/i.test(norm(f)))f=f+' contribuiu para o evento';if(f.length<6||f.length>110)return;const k=norm(f);if(out.some(o=>{const q=norm(o.f);return q===k||q.includes(k)||k.includes(q)}))return;out.push({f,tipo,k:invClasse(f)})};
  t.split(/(?<=[.!?])\s+/).forEach(sn=>{
   let m;const re=/\b(?:porque|pois|devido(?=\s+(?:a|as|o|os)\s)|devido\s+(?:à|ao|aos|às)|em raz[aã]o (?:de|do|da)|por causa (?:de|do|da)|uma vez que|j[aá] que)\s+([^.;]{6,140})/gi;
   while((m=re.exec(sn))){if(!mec){const pre=sn.slice(0,m.index).replace(/[,\s]+$/,'');if(pre.length>8)mec=pre.replace(/^(?:[A-ZÁÉÍÓÚa-zà-ú]+\.\s+)?/,'')}
@@ -3223,6 +3223,17 @@ function invCausasExtrai(txt){
   while((m=rd.exec(sn)))add(m[1],'defeito');
  });
  return {causas:out.slice(0,12),mecanismo:mec.length>140?mec.slice(0,140):mec};
+}
+function invEvento(txt){
+ const sents=String(txt||'').replace(/\s+/g,' ').trim().split(/(?<=[.!?])\s+/).filter(Boolean);
+ const vb=/\b(ocorreu|ocorreram|houve|colidiu|colidiram|bateu|caiu|escorregou|atingiu|tombou|prensou|cortou|queimou|torceu|machucou)\b/i;
+ let sn=sents.find(x=>vb.test(x))||sents[0]||'';
+ sn=sn.split(/\s+(?:devido|por causa|em raz[aã]o|porque|pois)\b/i)[0];
+ const m=/\b(ocorreu|ocorreram|houve)\b\s+(.+)$/i.exec(sn);
+ let ev=m?m[1].toLowerCase()+' '+m[2]:sn;
+ ev=ev.replace(/\b(?:por volta d[ae]s?|[àa]s)\s+\d{1,2}h\w*(?:\s*\d{2}\s*min)?,?\s*/gi,'').replace(/\bno dia\s+\d{1,2}(?:\s+de\s+[a-zç]+)?(?:\s+de\s+\d{4})?,?\s*/gi,'').replace(/\bem\s+\d{1,2}\/\d{1,2}(?:\/\d{2,4})?,?\s*/gi,'').replace(/^[,;.\s]+|[,;.\s]+$/g,'').trim();
+ if(ev.length>140)ev=ev.slice(0,140).replace(/\s+\S*$/,'');
+ return ev.length>=10?ev:'';
 }
 function invCausasLocal(){
  const fe=[],fonte=[INV.relato,INV.atividade,INV.causasImed].filter(invTxt).join('. ');
@@ -3257,9 +3268,8 @@ function invCausasLocal(){
  // 5 porquês (só se vazio): uma cadeia de verdade, do que aconteceu até a causa de gestão (cada resposta explica a anterior)
  if(INV.porques.some(x=>!invTxt(x))){
   const prim=sec=>ord.find(c=>camada(c)===sec);
-  let m1='';
-  {let sn=String(INV.relato||'').replace(/\s+/g,' ').trim().split(/(?<=[.!?])\s+/)[0]||'';sn=sn.split(/\s+(?:devido|por causa|em raz[aã]o|porque|pois)\b/i)[0];{const c1=sn.split(/,\s*/)[0];if(c1.length>=15)sn=c1}sn=sn.replace(/[,;.\s]+$/,'');if(sn.length>120)sn=sn.slice(0,120).replace(/\s+\S*$/,'');if(sn.length>=10)m1=sn}
-  const elos=[m1?{f:m1}:null,mecanismo&&norm(mecanismo)!==norm(m1)?{f:mecanismo}:null,...ord.filter(c=>camada(c)===0).slice(0,2).map(c=>({f:c.f})),prim(1)&&{f:prim(1).f},prim(2)&&{f:prim(2).f}].filter(Boolean);
+  const m1=invEvento(INV.relato);
+  const elos=[m1?{f:m1}:null,!m1&&mecanismo?{f:invEvento(mecanismo)}:null,...ord.filter(c=>camada(c)===0).slice(0,2).map(c=>({f:c.f})),prim(1)&&{f:prim(1).f},prim(2)&&{f:prim(2).f}].filter(Boolean);
   const vistos=new Set(),lis=[];
   elos.forEach(x=>{const k=norm(x.f);if(vistos.has(k))return;vistos.add(k);lis.push('Porque '+invLc(x.f.replace(/^(?:porque\s+)/i,'')))});
   const GEN=['Porque a condição que levou ao evento não foi identificada nem corrigida antes (a confirmar)','Porque faltava uma barreira que impedisse o evento mesmo com essa condição (a confirmar)','Porque o procedimento ou a ordem de serviço da atividade não definia como evitar essa situação (a confirmar)','Porque o risco não estava previsto nem controlado no PGR e na supervisão da atividade (a confirmar)'];
@@ -3286,7 +3296,7 @@ function invCausasLocal(){
 function invCausasLocalBtn(){
  if(!invTxt(INV.relato)&&!invTxt(INV.atividade)&&!invTxt(INV.causasImed)){toast('Escreva ou cole o relato do evento primeiro.',5000);return}
  const fe=invCausasLocal();
- if(!fe.length){toast('Não achei frases de causa no relato (como "porque…", "sem…", "não havia…") ou os campos já estão preenchidos.',8000);return}
+ if(!fe.length){toast(INV.porques.every(invTxt)?'Os 5 porquês e os demais campos já estão preenchidos; o rascunho só completa o que está vazio. Para refazer, apague os porquês ou use "Refazer com IA".':'Não achei no relato frases de causa que eu consiga usar. Para um resultado profissional, use "Estudo do caso com IA".',9000);return}
  invRecorpo();toast('Rascunho feito: '+fe.join(', ')+'. É só uma sugestão: revise, marque a causa raiz e complete.',10000);
 }
 function invImportar(){
@@ -3608,7 +3618,7 @@ function docInvest(a){
  }
  if(m6ok)h+=bar('Espinha de peixe (Ishikawa 6M)','o')+`<p class="small"><i>(R) relatado · (F) visto nas fotos · (V) a verificar | Em vermelho: causas aprofundadas nos 5 Porquês</i></p><div class="fish">${invFishSvg(a)}</div>`;
  const lcf=t=>{t=String(t||'').trim().replace(/^porque\s+/i,'').replace(/[.\s]+$/,'');return t?t[0].toLowerCase()+t.slice(1):''};
- const pqTab=(prob,arr,tit)=>{if(!arr.some(invTxt))return '';return (tit?`<h3>${esc(tit)}</h3>`:'')+`<table class="ie-pq"><tr><th style="width:24pt">Nº</th><th style="width:40%">Por quê?</th><th>Porque…</th></tr>${arr.map((x,i)=>{if(!invTxt(x))return '';const ant=i===0?lcf(prob):lcf(arr[i-1]);return `<tr><td class="n">${i+1}</td><td>${esc('Por que '+(ant||(i===0?'o evento ocorreu':'isso aconteceu'))+'?')}</td><td>${esc(lcf(x))}</td></tr>`}).join('')}</table>`};
+ const pqTab=(prob,arr,tit)=>{if(!arr.some(invTxt))return '';return (tit?`<h3>${esc(tit)}</h3>`:'')+`<table class="ie-pq"><tr><th style="width:24pt">Nº</th><th style="width:40%">Por quê?</th><th>Porque…</th></tr>${arr.map((x,i)=>{if(!invTxt(x))return '';const ant=i===0?lcf(prob):lcf(arr[i-1]);return `<tr><td class="n">${i+1}</td><td>${esc(ant&&ant.length<=80?'Por que '+ant+'?':(i===0?'Por que o evento ocorreu?':'Por que isso aconteceu?'))}</td><td>${esc(lcf(x))}</td></tr>`}).join('')}</table>`};
  if(pq.length||pq2.length){h+=bar('Cinco porquês','o');const dois=pq.length&&pq2.length;h+=pqTab(a.pqProblema,a.porques,dois?'A) '+(lcf(a.pqProblema)?invCap(lcf(a.pqProblema)):'Primeira cadeia'):'')+pqTab(a.pqProblema2,a.porques2,dois?'B) '+(lcf(a.pqProblema2)?invCap(lcf(a.pqProblema2)):'Segunda cadeia'):'')}
  const raizTxt=invTxt(a.causaRaiz)?a.causaRaiz:invTxt(a.pqRaiz)?a.pqRaiz:'';
  if(raizTxt)h+=`<div class="ie-raiz"><b>Causa raiz ${concl?'':'provável (a confirmar)'}:</b> ${nl(raizTxt)}</div>`;
